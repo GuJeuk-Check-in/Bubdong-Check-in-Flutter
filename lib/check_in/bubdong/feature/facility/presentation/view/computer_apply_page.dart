@@ -97,7 +97,7 @@ class _ComputerApplyPageState extends State<ComputerApplyPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           BubdongPageHeader(
-            title: '컴퓨터 이용 신청서', // Figma 문구 (이용대장 이름 '인터넷'은 서버 매칭용이라 그대로)
+            title: '${Facility.internet.label} 이용 신청서',
             subtitle: '좌석과 사용 정보를 알려주세요',
           ),
           const SizedBox(height: BubdongLayout.applyHeaderToCardGap),
@@ -108,23 +108,32 @@ class _ComputerApplyPageState extends State<ComputerApplyPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                // 사용목적 칸 이름 줄 오른쪽에 "최대 40분" (Figma 순서: 사용목적 → 좌석번호)
+                Stack(
                   children: [
-                    Text(
-                      '좌석번호',
-                      style: BubdongTypography.sectionTitle.copyWith(
-                        color: BubdongColors.textSectionTitle,
-                      ),
+                    BubdongInput(
+                      label: '사용목적',
+                      hintText: '사용 목적을 입력해줘',
+                      controller: _purposeController,
                     ),
-                    Text(
-                      '최대 40분',
-                      style: BubdongTypography.guide.copyWith(
-                        color: BubdongColors.textGuide,
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: Text(
+                        '최대 40분',
+                        style: BubdongTypography.guide.copyWith(
+                          color: BubdongColors.textGuide,
+                        ),
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: BubdongLayout.seatGridToInputGap),
+                Text(
+                  '좌석번호',
+                  style: BubdongTypography.sectionTitle.copyWith(
+                    color: BubdongColors.textSectionTitle,
+                  ),
                 ),
                 const SizedBox(height: BubdongSpacing.s28),
                 Padding(
@@ -136,12 +145,6 @@ class _ComputerApplyPageState extends State<ComputerApplyPage> {
                     selected: _seat,
                     onSelect: (seat) => setState(() => _seat = seat),
                   ),
-                ),
-                const SizedBox(height: BubdongLayout.seatGridToInputGap),
-                BubdongInput(
-                  label: '사용목적',
-                  hintText: '자료 검색',
-                  controller: _purposeController,
                 ),
                 const SizedBox(height: BubdongLayout.seatInputToNoticeGap),
                 const Padding(

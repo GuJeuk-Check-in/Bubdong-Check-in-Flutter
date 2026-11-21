@@ -18,6 +18,10 @@ class RemotePurposeRepository implements PurposeRepository {
 
   /// 서버 이용대장 하나 → 앱의 Purpose
   Purpose _toPurpose(Map<String, dynamic> json) {
-    return Purpose(id: json['id'] as int, name: json['purposeName'] as String);
+    return Purpose(
+      id: json['id'] as int,
+      name: json['purposeName'] as String,
+      locked: json['locked'] as bool? ?? false,
+    );
   }
 }

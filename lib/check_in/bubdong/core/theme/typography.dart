@@ -184,7 +184,7 @@ abstract final class BubdongTypography{
     letterSpacing: 0, // 테마 기본 자간(0.25)이 섞이지 않게
   );
 
-  /// 작은 안내 글자 ("선택한 이용대장", "이용한 시간", Figma 19 Regular 행간 자동)
+  /// 작은 안내 글자 ("선택한 이용대장", "남은 시간", Figma 19 Regular 행간 자동)
   static const captionSm = TextStyle(
     fontFamily: pretendard,
     fontSize: 19,

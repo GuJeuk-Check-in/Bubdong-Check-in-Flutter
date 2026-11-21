@@ -10,7 +10,7 @@ class GuestbookLog {
   final int id;
   final String name;
   final List<int> purposeIds; // GET /purpose의 id
-  final int organRemainTime; // 분 (화면에는 이용한 시간으로 보여줌)
+  final int organRemainTime; // 분 (화면에는 남은 시간으로 보여줌)
 }
 
 /// 신청서 종류 (서버 pcForm / pingForm / singForm)
@@ -44,7 +44,7 @@ class GuestbookDetail {
   final String name;
   final List<ApplyFormStatus> forms; // 신청서 3종 상태
   final int organRemainTime; // 분
-  final int purposeRemainTime; // 분, 화면의 "이용한 시간"
+  final int purposeRemainTime; // 분, 화면의 "남은 시간"
 }
 
 abstract class GuestbookRepository {

@@ -11,4 +11,7 @@ abstract class UserRepository {
 
   /// 다시 온 친구의 방명록 작성 (purposeIds: 고른 이용대장 id)
   Future<CheckInResult> checkIn(int userId, List<int> purposeIds);
+
+  /// 어른 방명록 작성 (회원이 아니라 userId 없이 보냄)
+  Future<CheckInResult> checkInAdult(List<int> purposeIds);
 }

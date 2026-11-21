@@ -69,13 +69,13 @@ class GuestbookItem extends StatelessWidget {
             // 남은 공간 → 시간을 오른쪽 끝으로
             const Spacer(),
 
-            // 오른쪽: 이용한 시간
+            // 오른쪽: 남은 시간
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '이용한 시간',
+                  '남은 시간',
                   style: BubdongTypography.captionSm.copyWith(color: BubdongColors.textCaption),
                 ),
                 Text(

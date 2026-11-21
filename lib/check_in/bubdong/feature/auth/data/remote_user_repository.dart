@@ -56,6 +56,16 @@ class RemoteUserRepository implements UserRepository {
     return _toCheckInResult(response.data!);
   }
 
+  /// `POST /check-in` (어른은 userId 없이 purpose만)
+  @override
+  Future<CheckInResult> checkInAdult(List<int> purposeIds) async {
+    final response = await _client.dio.post<Map<String, dynamic>>(
+      '/check-in',
+      data: {'purpose': purposeIds},
+    );
+    return _toCheckInResult(response.data!);
+  }
+
   /// 회원가입·방명록 작성 응답 → 앱의 CheckInResult (두 API 응답 모양이 같음)
   CheckInResult _toCheckInResult(Map<String, dynamic> json) {
     return CheckInResult(

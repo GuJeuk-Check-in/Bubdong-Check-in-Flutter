@@ -91,7 +91,7 @@ class _SignupConsentPageState extends State<SignupConsentPage> {
                   ),
                   if (i != _articles.length - 1) const SizedBox(height: BubdongSpacing.s16),
                 ],
-                const SizedBox(height: BubdongSpacing.s48),
+                const SizedBox(height: BubdongSpacing.s32),
                 Text(
                   '약관동의',
                   style: BubdongTypography.h4.copyWith(color: BubdongColors.textPrimary),
@@ -101,7 +101,8 @@ class _SignupConsentPageState extends State<SignupConsentPage> {
               ],
             ),
           ),
-          const SizedBox(height: BubdongSpacing.s64),
+          // 패드 한 화면에 동의 버튼까지 들어가게 Figma보다 조금 좁힘
+          const SizedBox(height: BubdongSpacing.s40),
           BubdongActionRow(
             nextLabel: '동의',
             onPrevious: () => Navigator.of(context).pop(),

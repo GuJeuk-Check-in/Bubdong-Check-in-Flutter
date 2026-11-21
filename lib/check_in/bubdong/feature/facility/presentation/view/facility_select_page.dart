@@ -14,6 +14,7 @@ import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/dom
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/presentation/view/apply_flow.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/presentation/widgets/auto_save_toast.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/presentation/widgets/facility_card_color.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/presentation/widgets/locked_facility_dialog.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/guestbook/data/remote_guestbook_repository.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/guestbook/domain/guestbook_entry.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/guestbook/domain/guestbook_repository.dart';
@@ -49,6 +50,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
   final _purposeRepository = RemotePurposeRepository(bubdongApiClient);
 
   Map<Facility, int> _purposeIds = {}; // 서버에 있는 이용대장과 그 id
+  Set<Facility> _locked = {}; // 처음부터 골라져 있고 뺄 수 없는 이용대장 (서버 locked)
   bool _isLoading = true; // 이용대장 불러오는 중
   String? _error; // 실패했을 때 보여줄 문구
 
@@ -80,11 +82,10 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
         fallbackError: '기록하지 못했어요. 잠시 후 다시 시도해주세요',
       );
     } else {
-      // 어른 흐름은 방명록 작성 API를 쓰지 않음 (신청서도 없이 완료 화면으로)
-      openNextApplication(
-        context,
-        _applicationQueue,
-        selected: _selected.toList(),
+      // 어른: userId 없이 방명록 작성 (신청서 없이 완료 화면으로)
+      _submit(
+        _userRepository.checkInAdult,
+        fallbackError: '기록하지 못했어요. 잠시 후 다시 시도해주세요',
       );
     }
   }
@@ -129,6 +130,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
         selected: selected,
         logId: logId,
         purposeIds: _purposeIds,
+        visitorType: widget.visitorType,
       );
     } catch (error) {
       if (!mounted) return;
@@ -141,8 +143,9 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
     }
   }
 
-  /// 고른 이용대장 중 서버가 true로 준 신청서만
+  /// 고른 이용대장 중 서버가 true로 준 신청서만 (어른은 신청서 없음)
   List<Facility> _queueFrom(CheckInResult result, List<Facility> selected) {
+    if (!widget.visitorType.writesApplication) return const [];
     return selected
         .where((facility) => switch (facility) {
               Facility.internet => result.pcForm,
@@ -173,6 +176,14 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
           for (final purpose in purposes)
             ?Facility.byName(purpose.name): purpose.id, // 앱에 없는 이름은 뺌
         };
+        _locked = {
+          for (final purpose in purposes)
+            if (purpose.locked) ?Facility.byName(purpose.name),
+        };
+        // 새로 고르는 흐름은 뺄 수 없는 이용대장을 미리 골라 둠 (방명록은 이미 기록에 있음)
+        if (guest == null) {
+          _selected.addAll(_locked.where(_facilities.contains));
+        }
       });
     } catch (error) {
       if (!mounted) return;
@@ -258,6 +269,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       selected: _selected.toList(),
       logId: guest.id,
       purposeIds: _purposeIds,
+      visitorType: widget.visitorType,
     );
   }
 
@@ -289,6 +301,10 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       : const [];
 
   void _toggle(Facility facility) {
+    if (_locked.contains(facility) && _selected.contains(facility)) {
+      LockedFacilityDialog.show(context, facility);
+      return;
+    }
     setState(() {
       if (!_selected.remove(facility)) _selected.add(facility);
       _restartAutoSave();
@@ -365,8 +381,13 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
           ),
           const SizedBox(height: BubdongSpacing.s40),
           _buildGrid(rows),
-          const SizedBox(height: BubdongLayout.facilityGridToSummaryGap),
-          // 고르면 선택 요약, 고르기 전에는 방명록이면 이용한 시간 (자리는 유지)
+          // 어른(카드 3줄)은 간격을 줄여 패드 한 화면에 버튼까지 들어가게 함
+          SizedBox(
+            height: rows.length > 2
+                ? BubdongLayout.facilityGridToSummaryGapCompact
+                : BubdongLayout.facilityGridToSummaryGap,
+          ),
+          // 고르면 선택 요약, 고르기 전에는 방명록이면 남은 시간 (자리는 유지)
           Stack(
             alignment: Alignment.center,
             children: [
@@ -377,7 +398,8 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
                 maintainState: true,
                 child: Text(
                   '선택한 이용대장 ${_selected.length}개 · '
-                  '${_selected.map((f) => f.label).join(', ')}',
+                  // 고른 순서가 아니라 카드 순서 (Figma: 인터넷, 탁구, 휴식)
+                  '${_facilities.where(_selected.contains).map((f) => f.label).join(', ')}',
                   style: BubdongTypography.selectionSummary.copyWith(
                     color: BubdongColors.textAccentDark, // Figma #9B4D00
                   ),
@@ -472,7 +494,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
   }
 }
 
-/// "이용한 시간 : 1시간 20분" 줄 (Figma 방명록 흐름 이용대장 선택 화면)
+/// "남은 시간 : 1시간 20분" 줄 (Figma 방명록 흐름 이용대장 선택 화면)
 class _UsedTimeRow extends StatelessWidget {
   const _UsedTimeRow({required this.usedTime});
 
@@ -487,7 +509,7 @@ class _UsedTimeRow extends StatelessWidget {
       spacing: BubdongSpacing.s8, // Figma 두 글자 사이
       children: [
         Text(
-          '이용한 시간 :',
+          '남은 시간 :',
           style: BubdongTypography.h4.copyWith(
             color: BubdongColors.textCaption,
           ),

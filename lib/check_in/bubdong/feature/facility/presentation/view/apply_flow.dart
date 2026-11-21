@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/domain/facility.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/domain/visitor_type.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/presentation/view/apply_done_page.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/presentation/view/computer_apply_page.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/presentation/view/people_apply_page.dart';
@@ -11,11 +12,15 @@ void openNextApplication(
   required List<Facility> selected, // 고른 이용대장 전체 (완료 화면 제목에 씀)
   int? logId, // 서버 방문 기록 번호 (신청서를 보낼 때 씀, 아직 없는 흐름은 null)
   Map<Facility, int> purposeIds = const {}, // 이용대장 서버 id (노래방·탁구 신청서에 씀)
+  VisitorType visitorType = VisitorType.child, // 완료 화면 문구 (어른은 존댓말)
 }) {
   if (queue.isEmpty) {
     // 남은 신청서가 없으면 신청 완료 화면 (뒤로가기로 신청서에 돌아가지 않게 홈만 남김)
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => ApplyDonePage(facilities: selected)),
+      MaterialPageRoute(
+        builder: (_) =>
+            ApplyDonePage(facilities: selected, visitorType: visitorType),
+      ),
       (route) => route.isFirst,
     );
     return;
