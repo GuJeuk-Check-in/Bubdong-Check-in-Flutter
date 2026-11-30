@@ -46,6 +46,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
   // 방명록에서 들어왔을 때 고른 뒤 3초가 지나면 자동 저장
   late final AnimationController _autoSave;
   AutoSaveStatus? _autoSaveStatus; // null이면 토스트 없음
+  Set<Facility> _savedSelection = {}; // 마지막으로 서버에 저장한 추가 선택
 
   final _purposeRepository = RemotePurposeRepository(bubdongApiClient);
 
@@ -231,9 +232,11 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
   // 고를 때마다 3초를 처음부터 다시 셈
   void _restartAutoSave() {
     if (widget.guest == null) return;
-    if (_selected.isEmpty) {
+    // 다 지웠고 저장한 추가 선택도 없으면 저장할 것이 없음
+    // (저장한 뒤 지웠으면 원래 기록으로 되돌리도록 저장함 — PATCH는 목록을 통째로 바꿈)
+    if (_selected.isEmpty && _savedSelection.isEmpty) {
       _autoSave.stop();
-      _autoSaveStatus = null; // 다 지우면 저장할 것이 없으니 토스트 숨김
+      _autoSaveStatus = null;
       return;
     }
     _autoSaveStatus = AutoSaveStatus.counting;
@@ -254,6 +257,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       if (!mounted) return false;
       // 기다리는 동안 선택이 바뀌었으면 저장된 게 아님 (바뀐 선택은 다시 3초 뒤 저장)
       if (!setEquals(saving, _selected)) return false;
+      _savedSelection = saving;
       setState(() => _autoSaveStatus = AutoSaveStatus.saved);
       return true;
     } catch (error) {
