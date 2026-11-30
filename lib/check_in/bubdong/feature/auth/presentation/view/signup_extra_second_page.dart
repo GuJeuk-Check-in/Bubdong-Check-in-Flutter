@@ -66,7 +66,11 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
     _pickedSchool = school;
     _schoolController.text = school.name;
     // TODO(bubdong): 무교는 schoolType null로 보내서 서버가 400(학교를 검색하여 선택해주세요)을 줄 수 있음, 백엔드 확인 중
-    if (school.name == noSchoolName) _gradeController.text = '0'; // 학교 안 다님 → 학년 0
+    if (school.name == noSchoolName) {
+      _gradeController.text = '0'; // 학교 안 다님 → 학년 0
+    } else if (_gradeController.text == '0') {
+      _gradeController.clear(); // 무교에서 실제 학교로 바꾸면 학년을 다시 받음
+    }
   }
 
   /// 이 화면에서 적은 값을 요청에 담아 동의 화면으로

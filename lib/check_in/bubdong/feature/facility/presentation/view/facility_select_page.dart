@@ -119,10 +119,12 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       } else {
         // 돌아와서 고른 걸 바꿨으면 이미 만든 기록의 이용대장만 수정
         logId = created.result.logId;
-        await _guestbookRepository.updatePurposes(logId, purposeIds);
+        final forms = await _guestbookRepository.updatePurposes(logId, purposeIds);
         if (!mounted) return;
-        _created = (selected: selected.toSet(), result: created.result);
-        queue = _applicationQueue;
+        // 수정 응답의 신청서 상태로 갱신 (다시 돌아와도 최신 상태를 씀)
+        final result = _resultFrom(logId, forms);
+        _created = (selected: selected.toSet(), result: result);
+        queue = _queueFrom(result, selected); // 요청 시점의 선택 기준
       }
       openNextApplication(
         context,
@@ -141,6 +143,19 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
+  }
+
+  /// 이용대장 수정 응답 → 써야 할 신청서 (골랐고 아직 안 쓴 것)
+  CheckInResult _resultFrom(int logId, List<ApplyFormStatus> forms) {
+    bool needs(ApplyForm form) => forms.any(
+          (f) => f.form == form && f.selected && f.state == ApplyFormState.none,
+        );
+    return CheckInResult(
+      logId: logId,
+      pcForm: needs(ApplyForm.pc),
+      singForm: needs(ApplyForm.sing),
+      pingForm: needs(ApplyForm.ping),
+    );
   }
 
   /// 고른 이용대장 중 서버가 true로 준 신청서만 (어른은 신청서 없음)
@@ -301,6 +316,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       : const [];
 
   void _toggle(Facility facility) {
+    if (_isSubmitting) return; // 요청 중에는 선택을 바꾸지 않음 (보낸 선택과 신청서가 어긋나지 않게)
     if (_locked.contains(facility) && _selected.contains(facility)) {
       LockedFacilityDialog.show(context, facility);
       return;

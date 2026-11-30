@@ -29,7 +29,8 @@ class BubdongActionRow extends StatelessWidget {
             child: BubdongButton(
               label: '이전',
               variant: BubdongButtonVariant.toneMedium,
-              onPressed: onPrevious,
+              // 요청 중에 나가면 결과를 못 보고 같은 신청을 다시 보낼 수 있어 막음
+              onPressed: isNextLoading ? null : onPrevious,
             ),
           ),
           const SizedBox(width: BubdongSpacing.s40),
