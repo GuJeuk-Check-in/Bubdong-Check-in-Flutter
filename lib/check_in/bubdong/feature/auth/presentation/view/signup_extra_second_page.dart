@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/component/bubdong_component.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/theme/bubdong_theme.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/school_repository.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/sign_up_request.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/visit_route.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/presentation/widgets/school_search_dialog.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/presentation/widgets/signup_header.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/presentation/view/signup_consent_page.dart';
 
 class SignupExtraSecondPage extends StatefulWidget {
-  const SignupExtraSecondPage({super.key});
+  const SignupExtraSecondPage({super.key, required this.request});
+
+  final SignUpRequest request; // 앞 화면까지 적은 값
 
   @override
   State<SignupExtraSecondPage> createState() => _SignupExtraSecondPageState();
@@ -51,12 +55,37 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
   }
 
   // 학교 검색 팝업에서 고른 학교를 학교 칸에 넣음
+  SchoolPick? _pickedSchool; // 팝업에서 고른 학교 (종류를 요청에 넣으려고 기억)
+
   Future<void> _searchSchool() async {
     final school = await SchoolSearchDialog.show(
       context,
       selectedName: _schoolController.text,
     );
-    if (school != null) _schoolController.text = school;
+    if (school == null) return;
+    _pickedSchool = school;
+    _schoolController.text = school.name;
+    // TODO(bubdong): 무교는 schoolType null로 보내서 서버가 400(학교를 검색하여 선택해주세요)을 줄 수 있음, 백엔드 확인 중
+    if (school.name == noSchoolName) _gradeController.text = '0'; // 학교 안 다님 → 학년 0
+  }
+
+  /// 이 화면에서 적은 값을 요청에 담아 동의 화면으로
+  void _next() {
+    final school = _schoolController.text.trim();
+    final request = widget.request.copyWith(
+      school: school,
+      schoolType: _pickedSchool?.type, // 학교 칸은 검색으로만 채워짐
+      // 학교 안 다님이면 학년 칸을 고쳤어도 0 (명세: 무교 + 학년 0)
+      grade: school == noSchoolName ? 0 : int.parse(_gradeController.text.trim()),
+      address: _addressController.text.trim(),
+      route: _visitRoute,
+      routeDetail: _visitRoute == VisitRoute.other
+          ? _otherRouteController.text.trim() // 기타면 직접 적은 내용
+          : null,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => SignupConsentPage(request: request)),
+    );
   }
 
   @override
@@ -84,6 +113,8 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
                         label: '학교가 뭐야?',
                         hintText: '친구의 학교를 알려줘',
                         controller: _schoolController,
+                        readOnly: true, // 서버가 검색으로 고른 학교만 받음
+                        onTap: _searchSchool,
                       ),
                     ),
                     const SizedBox(width: BubdongSpacing.s20),
@@ -174,11 +205,7 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
           const SizedBox(height: BubdongSpacing.s64),
           BubdongActionRow(
             onPrevious: () => Navigator.of(context).pop(),
-            onNext: _isValid
-                ? () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SignupConsentPage()),
-                    )
-                : null, // 다 채워야 누를 수 있음
+            onNext: _isValid ? _next : null, // 다 채워야 누를 수 있음
           ),
         ],
       ),
