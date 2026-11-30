@@ -317,13 +317,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
     if (guest == null) return null;
 
     // 신청서가 있는 이용대장(인터넷·탁구·노래방)은 상세조회 상태를 따름
-    final form = switch (facility) {
-      Facility.internet => ApplyForm.pc,
-      Facility.tableTennis => ApplyForm.ping,
-      Facility.karaoke => ApplyForm.sing,
-      _ => null,
-    };
-    final formStatus = _detail?.forms.where((f) => f.form == form).firstOrNull;
+    final formStatus = _formStatusOf(facility);
     if (formStatus != null) {
       return switch (formStatus.state) {
         ApplyFormState.success => BubdongCardStatus.completed,
@@ -337,6 +331,25 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
     return guest.completedFacilities.contains(facility)
         ? BubdongCardStatus.completed
         : BubdongCardStatus.inUse;
+  }
+
+  /// 상세조회에서 받은 그 이용대장의 신청서 상태 (신청서 없는 이용대장이면 null)
+  ApplyFormStatus? _formStatusOf(Facility facility) {
+    final form = switch (facility) {
+      Facility.internet => ApplyForm.pc,
+      Facility.tableTennis => ApplyForm.ping,
+      Facility.karaoke => ApplyForm.sing,
+      _ => null,
+    };
+    return _detail?.forms.where((f) => f.form == form).firstOrNull;
+  }
+
+  /// 카드에 보여줄 남은 시간 (자리 없음, 또는 신청서 있는 시설을 이용 중일 때)
+  int? _remainingMinutesOf(Facility facility) {
+    if (_statusOf(facility) == BubdongCardStatus.inUse) {
+      return _formStatusOf(facility)?.remainMinutes;
+    }
+    return _unavailable[facility];
   }
 
   BubdongCardStatus _statusOf(Facility facility) {
@@ -415,7 +428,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
                     // 상세를 받았으면 최신 값, 아니면 목록에서 받은 값
                     usedTime: _detail == null
                         ? widget.guest!.usedTime
-                        : Duration(minutes: _detail!.purposeRemainTime),
+                        : Duration(minutes: _detail!.organRemainTime),
                   ),
                 ),
             ],
@@ -480,7 +493,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
               subtitle: facility.needsApplication ? '신청서 작성' : null,
               color: facility.cardColor,
               status: _statusOf(facility),
-              remainingMinutes: _unavailable[facility],
+              remainingMinutes: _remainingMinutesOf(facility),
               // TODO: 이용 중·이용 완료 카드를 눌렀을 때 동작 디자이너 확인 (지금은 안 눌림)
               onTap: _guestStatusOf(facility) == null
                   ? () => _toggle(facility)

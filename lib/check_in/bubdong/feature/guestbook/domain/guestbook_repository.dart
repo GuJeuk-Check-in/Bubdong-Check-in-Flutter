@@ -5,12 +5,14 @@ class GuestbookLog {
     required this.name,
     required this.purposeIds,
     required this.organRemainTime,
+    this.isAdult = false,
   });
 
   final int id;
-  final String name;
+  final String name; // 어른은 '성인'
   final List<int> purposeIds; // GET /purpose의 id
   final int organRemainTime; // 분 (화면에는 남은 시간으로 보여줌)
+  final bool isAdult; // 회원이 아닌 어른 기록 (서버가 이름을 null로 줌)
 }
 
 /// 신청서 종류 (서버 pcForm / pingForm / singForm)
@@ -25,11 +27,13 @@ class ApplyFormStatus {
     required this.form,
     required this.selected,
     required this.state,
+    this.remainMinutes = 0,
   });
 
   final ApplyForm form;
   final bool selected; // 골랐는지
   final ApplyFormState state;
+  final int remainMinutes; // 이 시설 남은 시간(분), 이용 중 카드에 보여줌
 }
 
 /// 방명록 상세 (GET /log/{logId})
@@ -38,13 +42,11 @@ class GuestbookDetail {
     required this.name,
     required this.forms,
     required this.organRemainTime,
-    required this.purposeRemainTime,
   });
 
   final String name;
   final List<ApplyFormStatus> forms; // 신청서 3종 상태
-  final int organRemainTime; // 분
-  final int purposeRemainTime; // 분, 화면의 "남은 시간"
+  final int organRemainTime; // 분, 화면 아래 "남은 시간" (목록과 같은 값)
 }
 
 abstract class GuestbookRepository {

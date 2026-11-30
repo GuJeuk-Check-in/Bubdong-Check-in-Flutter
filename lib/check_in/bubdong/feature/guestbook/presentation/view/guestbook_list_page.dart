@@ -59,8 +59,8 @@ class _GuestbookListPageState extends State<GuestbookListPage> {
             GuestbookEntry(
               id: log.id,
               name: log.name,
-              // TODO(bubdong): 응답에 아이·어른 구분이 없어 모두 아이로 봄 (이름 글자로 나누지 않음)
-              visitorType: VisitorType.child,
+              // 어른이면 어른 목록(10개)·신청서 없이 완료
+              visitorType: log.isAdult ? VisitorType.adult : VisitorType.child,
               usedTime: Duration(minutes: log.organRemainTime),
               facilities: [
                 for (final id in log.purposeIds) ?facilityById[id],

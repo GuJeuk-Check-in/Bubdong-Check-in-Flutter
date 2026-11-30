@@ -43,10 +43,9 @@ class RemoteGuestbookRepository implements GuestbookRepository {
     );
     final json = response.data!;
     return GuestbookDetail(
-      name: json['name'] as String,
+      name: json['name'] as String? ?? _adultName,
       forms: _toFormStatuses(json['purpose'] as List),
       organRemainTime: json['organRemainTime'] as int,
-      purposeRemainTime: json['purposeRemainTime'] as int,
     );
   }
 
@@ -90,16 +89,23 @@ class RemoteGuestbookRepository implements GuestbookRepository {
       form: form,
       selected: json['purposeSelect'] as bool,
       state: state,
+      // 신청서별 남은 시간 (바뀐 명세, 예전 응답에는 없어서 0)
+      remainMinutes: json['purposeRemainTime'] as int? ?? 0,
     );
   }
 
+  // 이름 없이 오는 어른 기록에 보여줄 이름 (Figma 방명록 리스트)
+  static const _adultName = '성인';
+
   /// 서버 방명록 하나 → 앱의 GuestbookLog
   GuestbookLog _toLog(Map<String, dynamic> json) {
+    final name = json['name'] as String?;
     return GuestbookLog(
       id: json['id'] as int,
-      name: json['name'] as String,
+      name: name ?? _adultName,
       purposeIds: (json['purpose'] as List).cast<int>(),
       organRemainTime: json['organRemainTime'] as int,
+      isAdult: name == null, // 어른은 회원이 아니라 이름 없이 옴
     );
   }
 }
