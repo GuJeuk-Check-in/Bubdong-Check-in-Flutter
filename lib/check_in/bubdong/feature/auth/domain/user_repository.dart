@@ -1,4 +1,5 @@
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/check_in_result.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/gender.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/sign_up_request.dart';
 
 /// 전화번호로 회원을 찾고, 새 회원을 등록할 수 있다는 약속
@@ -12,6 +13,6 @@ abstract class UserRepository {
   /// 다시 온 친구의 방명록 작성 (purposeIds: 고른 이용대장 id)
   Future<CheckInResult> checkIn(int userId, List<int> purposeIds);
 
-  /// 어른 방명록 작성 (회원이 아니라 userId 없이 보냄)
-  Future<CheckInResult> checkInAdult(List<int> purposeIds);
+  /// 어른 방명록 작성 (회원이 아니라 성별·이용대장만 보냄, 응답 본문 없음)
+  Future<void> checkInAdult(Gender gender, List<int> purposeIds);
 }

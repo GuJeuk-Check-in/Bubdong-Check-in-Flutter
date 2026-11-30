@@ -6,6 +6,7 @@ import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/network/api_err
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/theme/bubdong_theme.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/data/remote_user_repository.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/check_in_result.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/gender.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/sign_up_request.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/data/remote_purpose_repository.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/domain/facility.dart';
@@ -28,12 +29,14 @@ class FacilitySelectPage extends StatefulWidget {
     this.guest,
     this.userId,
     this.signUpRequest,
+    this.adultGender,
   });
 
   final VisitorType visitorType; // 아이·어른에 따라 이용대장 개수와 신청서 여부가 다름
   final GuestbookEntry? guest; // 방명록에서 누른 사람 (없으면 새로 고르는 흐름)
   final int? userId; // 다시 온 친구 (1단계 전화번호 조회 결과, 방명록 작성에 씀)
   final SignUpRequest? signUpRequest; // 처음 온 친구 (고른 뒤 회원가입 요청)
+  final Gender? adultGender; // 어른 (앞 화면에서 고른 성별, 방명록 작성에 씀)
 
   @override
   State<FacilitySelectPage> createState() => _FacilitySelectPageState();
@@ -83,11 +86,35 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
         fallbackError: '기록하지 못했어요. 잠시 후 다시 시도해주세요',
       );
     } else {
-      // 어른: userId 없이 방명록 작성 (신청서 없이 완료 화면으로)
-      _submit(
-        _userRepository.checkInAdult,
-        fallbackError: '기록하지 못했어요. 잠시 후 다시 시도해주세요',
+      _submitAdult();
+    }
+  }
+
+  /// 어른: 성별·이용대장으로 방명록 작성 후 바로 완료 (신청서 없음)
+  Future<void> _submitAdult() async {
+    final selected = _selected.toList();
+    setState(() {
+      _isSubmitting = true;
+      _submitError = null;
+    });
+    try {
+      await _userRepository.checkInAdult(
+        widget.adultGender!,
+        [for (final facility in selected) _purposeIds[facility]!],
       );
+      if (!mounted) return;
+      openNextApplication(
+        context,
+        const [],
+        selected: selected,
+        visitorType: widget.visitorType,
+      );
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _submitError =
+          serverErrorMessage(error) ?? '기록하지 못했어요. 잠시 후 다시 시도해주세요');
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
     }
   }
 
