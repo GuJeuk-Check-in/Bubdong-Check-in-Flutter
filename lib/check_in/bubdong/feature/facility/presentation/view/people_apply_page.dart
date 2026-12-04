@@ -52,8 +52,7 @@ class _PeopleApplyPageState extends State<PeopleApplyPage> {
       } catch (error) {
         if (!mounted) return;
         // 400·404·409는 서버 문구(예: 이용 인원을 다시 확인해주세요. = 자리 꽉 참), 나머지는 공통 문구
-        setState(() => _error = serverErrorMessage(error) ??
-            '신청하지 못했어요. 잠시 후 다시 시도해주세요');
+        setState(() => _error = errorMessage(error));
         return;
       } finally {
         if (mounted) setState(() => _isSubmitting = false);
@@ -62,6 +61,7 @@ class _PeopleApplyPageState extends State<PeopleApplyPage> {
     if (!mounted) return;
     openNextApplication(
       context,
+      replace: true,
       widget.remaining,
       selected: widget.selected,
       logId: logId, // 뒤에 컴퓨터 신청서가 있으면 넘겨줌

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/component/bubdong_component.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/network/api_client.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/network/api_error.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/theme/bubdong_theme.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/data/remote_purpose_repository.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/domain/facility.dart';
@@ -62,16 +63,14 @@ class _GuestbookListPageState extends State<GuestbookListPage> {
               // 어른이면 어른 목록(10개)·신청서 없이 완료
               visitorType: log.isAdult ? VisitorType.adult : VisitorType.child,
               usedTime: Duration(minutes: log.organRemainTime),
-              facilities: [
-                for (final id in log.purposeIds) ?facilityById[id],
-              ],
+              facilities: [for (final id in log.purposeIds) ?facilityById[id]],
               // TODO(bubdong): 다 쓴 이용대장 값이 응답에 없어 모두 이용 중으로 보임
             ),
         ];
       });
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
-      setState(() => _error = '방명록을 불러오지 못했어요. 잠시 후 다시 시도해주세요');
+      setState(() => _error = errorMessage(error));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -82,10 +81,8 @@ class _GuestbookListPageState extends State<GuestbookListPage> {
     await Navigator.of(context).push(
       MaterialPageRoute(
         // 어른이면 어른 목록(10개)·신청서 없이 완료
-        builder: (_) => FacilitySelectPage(
-          visitorType: entry.visitorType,
-          guest: entry,
-        ),
+        builder: (_) =>
+            FacilitySelectPage(visitorType: entry.visitorType, guest: entry),
       ),
     );
     if (!mounted) return;
@@ -117,11 +114,30 @@ class _GuestbookListPageState extends State<GuestbookListPage> {
     if (_isLoading) {
       return const CircularProgressIndicator(color: BubdongColors.brandPrimary);
     }
-    final message =
-        _error ?? (_entries.isEmpty ? '아직 방명록을 남긴 친구가 없어요' : null);
-    if (message != null) {
+    final error = _error;
+    if (error != null) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            error,
+            style: BubdongTypography.bodySm.copyWith(
+              color: BubdongColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: BubdongSpacing.s24),
+          BubdongButton(
+            label: '다시 시도',
+            onPressed: _load,
+            variant: BubdongButtonVariant.outlineSmall,
+            width: 240,
+          ),
+        ],
+      );
+    }
+    if (_entries.isEmpty) {
       return Text(
-        message,
+        '아직 방명록을 남긴 친구가 없어요',
         style: BubdongTypography.bodySm.copyWith(
           color: BubdongColors.textSecondary,
         ),

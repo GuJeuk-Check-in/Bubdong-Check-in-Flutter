@@ -38,7 +38,6 @@ class _ComputerApplyPageState extends State<ComputerApplyPage> {
   bool _isSubmitting = false; // 신청 보내는 중
   String? _error; // 실패했을 때 보여줄 문구
 
-  /// 신청서를 보내고 다음 신청서(또는 완료 화면)로
   Future<void> _submit() async {
     final logId = widget.logId;
     if (logId != null) {
@@ -56,8 +55,7 @@ class _ComputerApplyPageState extends State<ComputerApplyPage> {
       } catch (error) {
         if (!mounted) return;
         // 400·404·409는 서버 문구(예: 좌석이 사용 중), 나머지는 공통 문구
-        setState(() => _error = serverErrorMessage(error) ??
-            '신청하지 못했어요. 잠시 후 다시 시도해주세요');
+        setState(() => _error = errorMessage(error));
         return;
       } finally {
         if (mounted) setState(() => _isSubmitting = false);
@@ -67,6 +65,7 @@ class _ComputerApplyPageState extends State<ComputerApplyPage> {
     openNextApplication(
       context,
       widget.remaining,
+      replace: true,
       selected: widget.selected,
       logId: logId,
       purposeIds: widget.purposeIds,

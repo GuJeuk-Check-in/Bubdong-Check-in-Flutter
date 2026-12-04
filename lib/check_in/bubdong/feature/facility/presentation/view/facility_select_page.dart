@@ -66,7 +66,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
   String? _submitError; // 요청 실패 문구
 
   // 이미 만든 방문 기록 (신청서에서 이전으로 돌아와 다음을 다시 눌러도 또 만들지 않게)
-  ({Set<Facility> selected, CheckInResult result})? _created;
+  int? _createdLogId;
 
   /// 다음: 처음 온 친구는 회원가입, 다시 온 친구는 방명록 작성 후 신청서로
   void _next() {
@@ -76,15 +76,9 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
     if (guest != null) {
       _nextFromGuestbook(guest);
     } else if (request != null) {
-      _submit(
-        (purposeIds) => _userRepository.signUp(request, purposeIds),
-        fallbackError: '가입하지 못했어요. 잠시 후 다시 시도해주세요',
-      );
+      _submit((purposeIds) => _userRepository.signUp(request, purposeIds));
     } else if (userId != null) {
-      _submit(
-        (purposeIds) => _userRepository.checkIn(userId, purposeIds),
-        fallbackError: '기록하지 못했어요. 잠시 후 다시 시도해주세요',
-      );
+      _submit((purposeIds) => _userRepository.checkIn(userId, purposeIds));
     } else {
       _submitAdult();
     }
@@ -98,10 +92,9 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       _submitError = null;
     });
     try {
-      await _userRepository.checkInAdult(
-        widget.adultGender!,
-        [for (final facility in selected) _purposeIds[facility]!],
-      );
+      await _userRepository.checkInAdult(widget.adultGender!, [
+        for (final facility in selected) _purposeIds[facility]!,
+      ]);
       if (!mounted) return;
       openNextApplication(
         context,
@@ -111,8 +104,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       );
     } catch (error) {
       if (!mounted) return;
-      setState(() => _submitError =
-          serverErrorMessage(error) ?? '기록하지 못했어요. 잠시 후 다시 시도해주세요');
+      setState(() => _submitError = errorMessage(error));
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -120,12 +112,13 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
 
   /// 방문 기록을 만들고, 서버가 알려준 신청서만 이어서 씀
   Future<void> _submit(
-    Future<CheckInResult> Function(List<int> purposeIds) send, {
-    required String fallbackError,
-  }) async {
+    Future<CheckInResult> Function(List<int> purposeIds) send,
+  ) async {
     final selected = _selected.toList();
-    final purposeIds = [for (final facility in selected) _purposeIds[facility]!];
-    final created = _created;
+    final purposeIds = [
+      for (final facility in selected) _purposeIds[facility]!,
+    ];
+    final createdLogId = _createdLogId;
     setState(() {
       _isSubmitting = true;
       _submitError = null;
@@ -133,25 +126,21 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
     try {
       final List<Facility> queue;
       final int logId;
-      if (created == null) {
+      if (createdLogId == null) {
         // 처음: 방문 기록을 만들고, 서버가 true로 준 신청서만 이어서 씀
         final result = await send(purposeIds);
         if (!mounted) return;
-        _created = (selected: selected.toSet(), result: result);
+        _createdLogId = result.logId;
         logId = result.logId;
         queue = _queueFrom(result, selected);
-      } else if (setEquals(created.selected, selected.toSet())) {
-        // 돌아왔지만 고른 게 그대로면 서버 요청 없이 같은 신청서로
-        logId = created.result.logId;
-        queue = _queueFrom(created.result, selected);
       } else {
-        // 돌아와서 고른 걸 바꿨으면 이미 만든 기록의 이용대장만 수정
-        logId = created.result.logId;
-        final forms = await _guestbookRepository.updatePurposes(logId, purposeIds);
+        logId = createdLogId;
+        final forms = await _guestbookRepository.updatePurposes(
+          logId,
+          purposeIds,
+        );
         if (!mounted) return;
-        // 수정 응답의 신청서 상태로 갱신 (다시 돌아와도 최신 상태를 씀)
         final result = _resultFrom(logId, forms);
-        _created = (selected: selected.toSet(), result: result);
         queue = _queueFrom(result, selected); // 요청 시점의 선택 기준
       }
       openNextApplication(
@@ -165,9 +154,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
     } catch (error) {
       if (!mounted) return;
       // 400·409는 서버 문구(예: 이미 등록된 전화번호입니다.), 나머지는 공통 문구
-      setState(
-        () => _submitError = serverErrorMessage(error) ?? fallbackError,
-      );
+      setState(() => _submitError = errorMessage(error));
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -176,8 +163,8 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
   /// 이용대장 수정 응답 → 써야 할 신청서 (골랐고 아직 안 쓴 것)
   CheckInResult _resultFrom(int logId, List<ApplyFormStatus> forms) {
     bool needs(ApplyForm form) => forms.any(
-          (f) => f.form == form && f.selected && f.state == ApplyFormState.none,
-        );
+      (f) => f.form == form && f.selected && f.state == ApplyFormState.none,
+    );
     return CheckInResult(
       logId: logId,
       pcForm: needs(ApplyForm.pc),
@@ -190,12 +177,14 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
   List<Facility> _queueFrom(CheckInResult result, List<Facility> selected) {
     if (!widget.visitorType.writesApplication) return const [];
     return selected
-        .where((facility) => switch (facility) {
-              Facility.internet => result.pcForm,
-              Facility.karaoke => result.singForm,
-              Facility.tableTennis => result.pingForm,
-              _ => false,
-            })
+        .where(
+          (facility) => switch (facility) {
+            Facility.internet => result.pcForm,
+            Facility.karaoke => result.singForm,
+            Facility.tableTennis => result.pingForm,
+            _ => false,
+          },
+        )
         .toList();
   }
 
@@ -231,8 +220,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
     } catch (error) {
       if (!mounted) return;
       // 400은 서버 문구(예: 존재하지 않는 방명록 입니다!), 나머지는 공통 문구
-      setState(() => _error = serverErrorMessage(error) ??
-          '이용대장을 불러오지 못했어요. 잠시 후 다시 시도해주세요');
+      setState(() => _error = errorMessage(error));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -292,8 +280,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       // 400은 서버 문구(예: 이용대장을 다시 선택 해주세요!), 나머지는 공통 문구
       setState(() {
         _autoSaveStatus = null; // 저장 못 했으니 토스트 숨김
-        _submitError = serverErrorMessage(error) ??
-            '저장하지 못했어요. 잠시 후 다시 시도해주세요';
+        _submitError = errorMessage(error);
       });
       return false;
     }
@@ -419,85 +406,87 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
 
     final autoSaveStatus = _autoSaveStatus;
 
-    return BubdongBaseScaffold(
-      showHomeButton: true,
-      // TODO: "저장됨"이 몇 초 뒤 사라지는지 정해지면 반영 (지금은 다시 고를 때까지 보임)
-      topRight: autoSaveStatus == null
-          ? null
-          : AutoSaveToast(
-              status: autoSaveStatus,
-              secondsLeft: _secondsLeft,
-              progress: 1 - _autoSave.value,
-            ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          BubdongPageHeader(
-            title: '오늘 어떤 이용대장을 사용하시나요?',
-            // 이름을 아는 흐름(방명록 아이·회원가입)만 부제. 다시 온 친구는 조회 응답에 이름이 없음
-            subtitle: _visitorName == null
-                ? null
-                : '$_visitorName 님, 이용할 이용대장을 모두 선택해주세요',
-          ),
-          const SizedBox(height: BubdongSpacing.s40),
-          _buildGrid(rows),
-          // 어른(카드 3줄)은 간격을 줄여 패드 한 화면에 버튼까지 들어가게 함
-          SizedBox(
-            height: rows.length > 2
-                ? BubdongLayout.facilityGridToSummaryGapCompact
-                : BubdongLayout.facilityGridToSummaryGap,
-          ),
-          // 고르면 선택 요약, 고르기 전에는 방명록이면 남은 시간 (자리는 유지)
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              Visibility(
-                visible: _selected.isNotEmpty,
-                maintainSize: true,
-                maintainAnimation: true,
-                maintainState: true,
-                child: Text(
-                  '선택한 이용대장 ${_selected.length}개 · '
-                  // 고른 순서가 아니라 카드 순서 (Figma: 인터넷, 탁구, 휴식)
-                  '${_facilities.where(_selected.contains).map((f) => f.label).join(', ')}',
-                  style: BubdongTypography.selectionSummary.copyWith(
-                    color: BubdongColors.textAccentDark, // Figma #9B4D00
-                  ),
-                ),
+    return PopScope(
+      canPop: _createdLogId == null,
+      child: BubdongBaseScaffold(
+        showHomeButton: true,
+        topRight: autoSaveStatus == null
+            ? null
+            : AutoSaveToast(
+                status: autoSaveStatus,
+                secondsLeft: _secondsLeft,
+                progress: 1 - _autoSave.value,
               ),
-              if (widget.guest != null)
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            BubdongPageHeader(
+              title: '오늘 어떤 이용대장을 사용하시나요?',
+              // 이름을 아는 흐름(방명록 아이·회원가입)만 부제. 다시 온 친구는 조회 응답에 이름이 없음
+              subtitle: _visitorName == null
+                  ? null
+                  : '$_visitorName 님, 이용할 이용대장을 모두 선택해주세요',
+            ),
+            const SizedBox(height: BubdongSpacing.s40),
+            _buildGrid(rows),
+            // 어른(카드 3줄)은 간격을 줄여 패드 한 화면에 버튼까지 들어가게 함
+            SizedBox(
+              height: rows.length > 2
+                  ? BubdongLayout.facilityGridToSummaryGapCompact
+                  : BubdongLayout.facilityGridToSummaryGap,
+            ),
+            // 고르면 선택 요약, 고르기 전에는 방명록이면 남은 시간 (자리는 유지)
+            Stack(
+              alignment: Alignment.center,
+              children: [
                 Visibility(
-                  visible: _selected.isEmpty,
+                  visible: _selected.isNotEmpty,
                   maintainSize: true,
                   maintainAnimation: true,
                   maintainState: true,
-                  child: _UsedTimeRow(
-                    // 상세를 받았으면 최신 값, 아니면 목록에서 받은 값
-                    usedTime: _detail == null
-                        ? widget.guest!.usedTime
-                        : Duration(minutes: _detail!.organRemainTime),
+                  child: Text(
+                    '선택한 이용대장 ${_selected.length}개 · '
+                    // 고른 순서가 아니라 카드 순서 (Figma: 인터넷, 탁구, 휴식)
+                    '${_facilities.where(_selected.contains).map((f) => f.label).join(', ')}',
+                    style: BubdongTypography.selectionSummary.copyWith(
+                      color: BubdongColors.textAccentDark, // Figma #9B4D00
+                    ),
                   ),
                 ),
-            ],
-          ),
-          const SizedBox(height: BubdongLayout.facilitySummaryToButtonGap),
-          if (_submitError != null) ...[
-            Text(
-              _submitError!,
-              style: BubdongTypography.bodySm.copyWith(
-                color: BubdongColors.borderError,
-              ),
+                if (widget.guest != null)
+                  Visibility(
+                    visible: _selected.isEmpty,
+                    maintainSize: true,
+                    maintainAnimation: true,
+                    maintainState: true,
+                    child: _UsedTimeRow(
+                      // 상세를 받았으면 최신 값, 아니면 목록에서 받은 값
+                      usedTime: _detail == null
+                          ? widget.guest!.usedTime
+                          : Duration(minutes: _detail!.organRemainTime),
+                    ),
+                  ),
+              ],
             ),
-            const SizedBox(height: BubdongSpacing.s12),
+            const SizedBox(height: BubdongLayout.facilitySummaryToButtonGap),
+            if (_submitError != null) ...[
+              Text(
+                _submitError!,
+                style: BubdongTypography.bodySm.copyWith(
+                  color: BubdongColors.borderError,
+                ),
+              ),
+              const SizedBox(height: BubdongSpacing.s12),
+            ],
+            BubdongActionRow(
+              onPrevious: () => Navigator.of(context).maybePop(),
+              onNext: _selected.isEmpty
+                  ? null // 하나도 안 고르면 다음 비활성
+                  : _next,
+              isNextLoading: _isSubmitting,
+            ),
           ],
-          BubdongActionRow(
-            onPrevious: () => Navigator.of(context).pop(),
-            onNext: _selected.isEmpty
-                ? null // 하나도 안 고르면 다음 비활성
-                : _next,
-            isNextLoading: _isSubmitting,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -507,10 +496,30 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
     if (_isLoading) {
       return const CircularProgressIndicator(color: BubdongColors.brandPrimary);
     }
-    final message = _error ?? (rows.isEmpty ? '지금 고를 수 있는 이용대장이 없어요' : null);
-    if (message != null) {
+    final error = _error;
+    if (error != null) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            error,
+            style: BubdongTypography.bodySm.copyWith(
+              color: BubdongColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: BubdongSpacing.s24),
+          BubdongButton(
+            label: '다시 시도',
+            onPressed: _loadPurposes,
+            variant: BubdongButtonVariant.outlineSmall,
+            width: 240,
+          ),
+        ],
+      );
+    }
+    if (rows.isEmpty) {
       return Text(
-        message,
+        '지금 고를 수 있는 이용대장이 없어요',
         style: BubdongTypography.bodySm.copyWith(
           color: BubdongColors.textSecondary,
         ),
@@ -536,12 +545,10 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
           Expanded(
             child: BubdongFacilityCard(
               title: facility.label,
-              // TODO: 어른은 신청서 없이 바로 완료라 표시를 뺄지 디자이너 확인
               subtitle: facility.needsApplication ? '신청서 작성' : null,
               color: facility.cardColor,
               status: _statusOf(facility),
               remainingMinutes: _remainingMinutesOf(facility),
-              // TODO: 이용 중·이용 완료 카드를 눌렀을 때 동작 디자이너 확인 (지금은 안 눌림)
               onTap: _guestStatusOf(facility) == null
                   ? () => _toggle(facility)
                   : () {},
@@ -554,7 +561,6 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
   }
 }
 
-/// "남은 시간 : 1시간 20분" 줄 (Figma 방명록 흐름 이용대장 선택 화면)
 class _UsedTimeRow extends StatelessWidget {
   const _UsedTimeRow({required this.usedTime});
 
