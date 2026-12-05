@@ -8,7 +8,6 @@
 app_id: 6658660d-7d18-4527-b9f9-7bf9dc98b0fe
 flavors:
   bubdong: ca390208-65bb-433a-8d63-623c100bedbd
-  gujeuk: f63067c9-edfb-4816-abb3-022a199e5a9d
 
 # auto_update controls if Shorebird should automatically update in the background on launch.
 # If auto_update: false, you will need to use package:shorebird_code_push to trigger updates.

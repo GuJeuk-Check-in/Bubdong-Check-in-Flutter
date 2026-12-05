@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/network/api_client.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/network/api_error.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/data/remote_user_repository.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/input_rules.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/sign_up_request.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/domain/visitor_type.dart';
 
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/presentation/view/facility_select_page.dart';
@@ -30,6 +33,13 @@ class _SignupBasicPageState extends State<SignupBasicPage> {
     _phoneController.addListener(() => setState(() {})); // 입력할 때마다 버튼 상태 갱신
   }
 
+  // 번호를 끝까지(10자리 이상) 적었는데 형식이 틀리면 안내
+  String? get _formatError {
+    final phone = _phoneController.text.trim();
+    if (phone.length < phoneMaxLength - 1 || isValidPhone(phone)) return null;
+    return '전화번호를 다시 확인해줘';
+  }
+
   @override
   void dispose() {
     _phoneController.dispose();
@@ -49,21 +59,27 @@ class _SignupBasicPageState extends State<SignupBasicPage> {
       //조회하는 동안 전화번호가 바뀌었으면 이 결과는 쓰지 않음
       if (_phoneController.text.trim() != phone) return;
       if (userId != null) {
-        //다시 온친구 -> 이용대장 선택화면으로 이동
+        //다시 온친구 -> 이용대장 선택화면으로 이동 (방명록 작성에 userId를 씀)
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) =>
-                const FacilitySelectPage(visitorType: VisitorType.child),
+            builder: (_) => FacilitySelectPage(
+              visitorType: VisitorType.child,
+              userId: userId,
+            ),
           ),
         );
       } else {
         //처음 온 친구 -> 회원가입 화면으로 이동
-        Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => const SignupExtraPage()));
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) =>
+                SignupExtraPage(request: SignUpRequest(phone: phone)),
+          ),
+        );
       }
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
-      setState(() => _error = '확인하지 못했어요. 잠시 후 다시 시도해주세요');
+      setState(() => _error = errorMessage(error));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -102,13 +118,16 @@ class _SignupBasicPageState extends State<SignupBasicPage> {
                   label: "전화번호가 뭐야?",
                   hintText: "친구의 전화번호를 알려줘",
                   keyboardType: TextInputType.phone,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(phoneMaxLength),
+                  ],
                   controller: _phoneController,
                 ),
-                if (_error != null) ...[
+                if ((_error ?? _formatError) != null) ...[
                   const SizedBox(height: BubdongSpacing.s12),
                   Text(
-                    _error!,
+                    (_error ?? _formatError)!,
                     style: BubdongTypography.bodySm.copyWith(
                       color: BubdongColors.borderError,
                     ),
@@ -119,9 +138,9 @@ class _SignupBasicPageState extends State<SignupBasicPage> {
                   label: "다음으로 넘어가기 →",
                   variant: BubdongButtonVariant.primaryLarge,
                   isLoading: _isLoading,
-                  onPressed: _phoneController.text.trim().isEmpty
-                      ? null //전화번를 적어야 누를수 있음
-                      : _next,
+                  onPressed: isValidPhone(_phoneController.text)
+                      ? _next
+                      : null, // 올바른 전화번호를 적어야 누를 수 있음
                 ),
               ],
             ),

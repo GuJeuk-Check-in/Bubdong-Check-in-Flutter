@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/component/bubdong_component.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/theme/bubdong_theme.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/sign_up_request.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/presentation/widgets/agree_all_box.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/facility/presentation/view/facility_select_page.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/presentation/widgets/consent_article_item.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/presentation/widgets/signup_header.dart';
 
 class SignupConsentPage extends StatefulWidget {
-  const SignupConsentPage({super.key});
+  const SignupConsentPage({super.key, required this.request});
+
+  final SignUpRequest request; // 앞 화면까지 적은 값
 
   @override
   State<SignupConsentPage> createState() => _SignupConsentPageState();
@@ -88,7 +91,7 @@ class _SignupConsentPageState extends State<SignupConsentPage> {
                   ),
                   if (i != _articles.length - 1) const SizedBox(height: BubdongSpacing.s16),
                 ],
-                const SizedBox(height: BubdongSpacing.s48),
+                const SizedBox(height: BubdongSpacing.s32),
                 Text(
                   '약관동의',
                   style: BubdongTypography.h4.copyWith(color: BubdongColors.textPrimary),
@@ -98,13 +101,20 @@ class _SignupConsentPageState extends State<SignupConsentPage> {
               ],
             ),
           ),
-          const SizedBox(height: BubdongSpacing.s64),
+          // 패드 한 화면에 동의 버튼까지 들어가게 Figma보다 조금 좁힘
+          const SizedBox(height: BubdongSpacing.s40),
           BubdongActionRow(
             nextLabel: '동의',
             onPrevious: () => Navigator.of(context).pop(),
             onNext: _allAgreed // 전부 동의해야 누를 수 있음
                 ? () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const FacilitySelectPage()),
+                      MaterialPageRoute(
+                        // 이용대장을 고른 뒤 가입 요청을 보냄
+                        builder: (_) => FacilitySelectPage(
+                          signUpRequest:
+                              widget.request.copyWith(privacyAgreed: true),
+                        ),
+                      ),
                     )
                 : null,
           ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/component/bubdong_component.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/theme/bubdong_theme.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/home/presentation/view/home_page.dart';
 
@@ -54,7 +55,8 @@ class _BubdongAppState extends State<BubdongApp> {
       builder: (context, child) => Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: (_) => _resetIdleTimer(),
-        child: child,
+        // 팝업까지 Figma 1920×1080 기준으로 그린 뒤 기기 화면에 맞춤
+        child: BubdongScreenScale(child: child!),
       ),
       home: const HomePage(),
     );

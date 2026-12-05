@@ -1,3 +1,6 @@
+/// 학교 검색 팝업에서 고른 결과
+typedef SchoolPick = ({String name, SchoolType? type});
+
 enum SchoolType { elementary, middle, high, other } //초, 중, 고교 타입 enum
 
 class School {

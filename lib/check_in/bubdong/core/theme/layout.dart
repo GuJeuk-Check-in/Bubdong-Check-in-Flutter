@@ -2,10 +2,15 @@ import 'package:flutter/painting.dart';
 
 /// Figma 화면 배치용 크기·간격 (한 화면에서만 쓰는 값)
 abstract final class BubdongLayout {
+  // Figma 화면 크기 (앱 전체를 이 크기로 그린 뒤 기기에 맞게 줄임)
+  static const double designWidth = 1920;
+  static const double designHeight = 1080;
+
   // 이용대장 선택 화면 (Figma 사이트 흐름 10장 카드 화면)
   static const double facilityGridWidth = 1340; // 카드 4장 줄 너비
   static const double facilityGridRowGap = 60; // 카드 줄 사이
   static const double facilityGridToSummaryGap = 168; // 카드 목록과 선택 요약 글자 사이
+  static const double facilityGridToSummaryGapCompact = 100; // 카드가 3줄일 때 (어른)
   static const double facilitySummaryToButtonGap = 56; // 선택 요약 글자와 버튼 줄 사이
 
   // 시설 카드 (Figma 305×188, 너비는 부모를 채움)
@@ -26,6 +31,12 @@ abstract final class BubdongLayout {
   static const double schoolSearchFieldPaddingX = 33; // 검색칸 좌우 여백
   static const double schoolResultHeight = 100; // 결과 한 줄
   static const double schoolSearchCloseSize = 24; // 닫기 아이콘
+
+  // 취소할 수 없는 이용대장 팝업
+  static const double lockedDialogWidth = 460;
+  static const double lockedDialogIconSize = 40;
+  static const double lockedDialogButtonWidth = 180;
+  static const double lockedDialogButtonHeight = 48;
   static const schoolResultPadding = EdgeInsets.symmetric(horizontal: 32, vertical: 12);
 
   // 버튼 줄이 차지하는 최대 너비
@@ -83,7 +94,7 @@ abstract final class BubdongLayout {
   static const double signupStepGap = 111; // 단계 표시끼리 사이
   static const double signupStepLabelGap = 13; // 단계 번호와 단계 이름 사이
   static const signupCardPadding = EdgeInsets.fromLTRB(60, 40, 60, 180); // 추가정보 카드 안쪽 여백
-  static const signupConsentCardPadding = EdgeInsets.fromLTRB(60, 40, 60, 80); // 동의 카드 안쪽 여백
+  static const signupConsentCardPadding = EdgeInsets.fromLTRB(60, 40, 60, 40); // 동의 카드 안쪽 여백 (패드에 맞게 아래 80 → 40)
 
   // 동의 화면 (Figma 프레임 9)
   static const double consentContentHeight = 296; // 펼친 조항 내용 영역 높이
