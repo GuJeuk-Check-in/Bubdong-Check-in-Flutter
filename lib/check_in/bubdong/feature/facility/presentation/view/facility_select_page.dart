@@ -423,7 +423,8 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
     final autoSaveStatus = _autoSaveStatus;
 
     return PopScope(
-      canPop: _createdLogId == null && !_isSubmitting, // 기록을 만들었거나 요청 중이면 뒤로 못 감
+      canPop:
+          _createdLogId == null && !_isSubmitting, // 기록을 만들었거나 요청 중이면 뒤로 못 감
       child: BubdongBaseScaffold(
         showHomeButton: true,
         homeEnabled: !_isSubmitting, // 요청 중에는 나가지 않게
@@ -562,7 +563,12 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
           Expanded(
             child: BubdongFacilityCard(
               title: facility.label,
-              subtitle: facility.needsApplication ? '신청서 작성' : null,
+              // 어른은 신청서를 쓰지 않으니 표시하지 않음
+              subtitle:
+                  widget.visitorType.writesApplication &&
+                      facility.needsApplication
+                  ? '신청서 작성'
+                  : null,
               color: facility.cardColor,
               status: _statusOf(facility),
               remainingMinutes: _remainingMinutesOf(facility),

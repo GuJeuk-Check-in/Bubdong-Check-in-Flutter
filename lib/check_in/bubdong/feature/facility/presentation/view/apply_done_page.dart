@@ -16,6 +16,14 @@ class ApplyDonePage extends StatelessWidget {
   final List<Facility> facilities; // 이번에 신청한 이용대장 (고른 순서)
   final VisitorType visitorType; // 어른이면 Figma 존댓말 문구
 
+  // 신청서를 쓴 이용대장만 제목에 (휴식처럼 신청서 없는 것·어른은 빼고, 없으면 "시설")
+  String get _title {
+    final applied = visitorType.writesApplication
+        ? facilities.where((f) => f.needsApplication).map((f) => f.label)
+        : const <String>[];
+    return '${applied.isEmpty ? '시설' : applied.join(', ')} 이용 신청서';
+  }
+
   @override
   Widget build(BuildContext context) {
     return BubdongBaseScaffold(
@@ -24,7 +32,7 @@ class ApplyDonePage extends StatelessWidget {
         children: [
           BubdongPageHeader(
             // 디자이너 확인: OOO = 내가 신청하는 이용대장 이름 (여러 개면 쉼표로 이음)
-            title: '${facilities.map((f) => f.label).join(', ')} 이용 신청서',
+            title: _title,
           ),
           // TODO: Figma 간격 확인 전이라 다른 신청서와 같은 값 사용
           const SizedBox(height: BubdongLayout.applyHeaderToCardGap),
