@@ -76,7 +76,7 @@ flutter:
       flavors: [bubdong]
     - path: .env.bubdong
       flavors: [bubdong]
-    - path: shorebird.yaml
+    - shorebird.yaml
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

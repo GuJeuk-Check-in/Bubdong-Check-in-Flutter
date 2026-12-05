@@ -6,10 +6,14 @@ class BubdongBaseScaffold extends StatelessWidget {
     super.key,
     required this.child,
     this.showHomeButton = false,
+    this.homeEnabled = true,
     this.topRight,
   });
 
   final bool showHomeButton;
+
+  /// false면 "처음으로"를 눌러도 나가지 않음 (요청 중에 화면이 사라져 결과를 놓치지 않게)
+  final bool homeEnabled;
 
   /// 화면 오른쪽 위에 떠 있는 위젯 (자동 저장 토스트)
   final Widget? topRight;
@@ -51,27 +55,32 @@ class BubdongBaseScaffold extends StatelessWidget {
                   left: BubdongSpacing.s48,
                   bottom: BubdongSpacing.s32,
                   child: GestureDetector(
-                    onTap: () =>
-                        Navigator.of(context)
-                            .popUntil((route) => route.isFirst),
+                    onTap: homeEnabled
+                        ? () =>
+                              Navigator.of(context)
+                                  .popUntil((route) => route.isFirst)
+                        : null,
                     behavior: HitTestBehavior.opaque,
-                    child: Padding(
-                      padding: const EdgeInsets.all(BubdongSpacing.s8),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.chevron_left,
-                            size: 16,
-                            color: BubdongColors.textPlaceholder,
-                          ),
-                          Text(
-                            '처음으로',
-                            style: BubdongTypography.bodySm.copyWith(
+                    child: Opacity(
+                      opacity: homeEnabled ? 1 : 0.4,
+                      child: Padding(
+                        padding: const EdgeInsets.all(BubdongSpacing.s8),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.chevron_left,
+                              size: 16,
                               color: BubdongColors.textPlaceholder,
                             ),
-                          ),
-                        ],
+                            Text(
+                              '처음으로',
+                              style: BubdongTypography.bodySm.copyWith(
+                                color: BubdongColors.textPlaceholder,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

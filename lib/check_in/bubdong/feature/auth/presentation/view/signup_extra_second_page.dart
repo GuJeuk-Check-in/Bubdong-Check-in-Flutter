@@ -26,13 +26,17 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
   final _addressController = TextEditingController();
   final _otherRouteController = TextEditingController(); // 방문 경로 기타
 
-  List<TextEditingController> get _controllers =>
-      [_schoolController, _gradeController, _addressController, _otherRouteController];
+  List<TextEditingController> get _controllers => [
+    _schoolController,
+    _gradeController,
+    _addressController,
+    _otherRouteController,
+  ];
 
   // 칸을 다 채우고 방문 경로를 골라야 다음 (기타면 내용까지)
   bool get _isValid =>
       _schoolController.text.trim().isNotEmpty &&
-      _gradeController.text.trim().isNotEmpty &&
+      (int.tryParse(_gradeController.text.trim()) ?? 0) >= 1 && // 학년은 1부터
       _addressController.text.trim().isNotEmpty &&
       _visitRoute != null &&
       (_visitRoute != VisitRoute.other ||
@@ -65,26 +69,19 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
     if (school == null) return;
     _pickedSchool = school;
     _schoolController.text = school.name;
-    // TODO(bubdong): 무교는 schoolType null로 보내서 서버가 400(학교를 검색하여 선택해주세요)을 줄 수 있음, 백엔드 확인 중
-    if (school.name == noSchoolName) {
-      _gradeController.text = '0'; // 학교 안 다님 → 학년 0
-    } else if (_gradeController.text == '0') {
-      _gradeController.clear(); // 무교에서 실제 학교로 바꾸면 학년을 다시 받음
-    }
   }
 
   /// 이 화면에서 적은 값을 요청에 담아 동의 화면으로
   void _next() {
-    final school = _schoolController.text.trim();
     final request = widget.request.copyWith(
-      school: school,
+      school: _schoolController.text.trim(),
       schoolType: _pickedSchool?.type, // 학교 칸은 검색으로만 채워짐
-      // 학교 안 다님이면 학년 칸을 고쳤어도 0 (명세: 무교 + 학년 0)
-      grade: school == noSchoolName ? 0 : int.parse(_gradeController.text.trim()),
+      grade: int.parse(_gradeController.text.trim()),
       address: _addressController.text.trim(),
       route: _visitRoute,
       routeDetail: _visitRoute == VisitRoute.other
-          ? _otherRouteController.text.trim() // 기타면 직접 적은 내용
+          ? _otherRouteController.text
+                .trim() // 기타면 직접 적은 내용
           : null,
     );
     Navigator.of(context).push(

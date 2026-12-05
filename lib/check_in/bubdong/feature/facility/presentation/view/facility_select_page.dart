@@ -339,7 +339,17 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       LockedFacilityDialog.show(context, facility);
       return;
     }
+    // 노래방·탁구는 한 번에 하나만 신청할 수 있음 (서버가 두 번째 신청을 409로 막음)
+    const oneAtATime = {Facility.karaoke, Facility.tableTennis};
+    if (widget.visitorType.writesApplication &&
+        oneAtATime.contains(facility) &&
+        !_selected.contains(facility) &&
+        _selected.any(oneAtATime.contains)) {
+      setState(() => _submitError = '노래방과 탁구는 한 번에 하나만 고를 수 있어');
+      return;
+    }
     setState(() {
+      _submitError = null;
       if (!_selected.remove(facility)) _selected.add(facility);
       _restartAutoSave();
     });
@@ -407,9 +417,10 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
     final autoSaveStatus = _autoSaveStatus;
 
     return PopScope(
-      canPop: _createdLogId == null,
+      canPop: _createdLogId == null && !_isSubmitting, // 기록을 만들었거나 요청 중이면 뒤로 못 감
       child: BubdongBaseScaffold(
         showHomeButton: true,
+        homeEnabled: !_isSubmitting, // 요청 중에는 나가지 않게
         topRight: autoSaveStatus == null
             ? null
             : AutoSaveToast(

@@ -155,16 +155,6 @@ class _SchoolSearchDialogState extends State<SchoolSearchDialog> {
                 const SizedBox(height: BubdongSpacing.s16),
 
                 // 결과 목록 (팝업 높이가 고정이라 넘치면 목록만 스크롤)
-                // 학교를 안 다니면 검색 없이 고름
-                _SchoolResultItem(
-                  name: '학교 안 다님',
-                  address: '학교에 다니지 않으면 눌러줘',
-                  selected: widget.selectedName == noSchoolName,
-                  onTap: () => Navigator.of(
-                    context,
-                  ).pop((name: noSchoolName, type: null)),
-                ),
-                const SizedBox(height: BubdongSpacing.s16),
                 Expanded(child: _buildResults()),
               ],
             ),
@@ -209,11 +199,10 @@ class _SchoolSearchDialogState extends State<SchoolSearchDialog> {
         name: _schools[i].name,
         address: _schools[i].address,
         selected: _schools[i].name == widget.selectedName,
-        onTap: () =>
-            Navigator.of(context).pop((
-              name: _schools[i].name,
-              type: _schools[i].type,
-            )), // 누르면 바로 고르고 닫음
+        onTap: () => Navigator.of(context).pop((
+          name: _schools[i].name,
+          type: _schools[i].type,
+        )), // 누르면 바로 고르고 닫음
       ),
     );
   }

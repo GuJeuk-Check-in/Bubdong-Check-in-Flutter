@@ -92,6 +92,7 @@ class _ComputerApplyPageState extends State<ComputerApplyPage> {
   Widget build(BuildContext context) {
     return BubdongBaseScaffold(
       showHomeButton: true,
+      homeEnabled: !_isSubmitting, // 요청 중에는 나가지 않게
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
