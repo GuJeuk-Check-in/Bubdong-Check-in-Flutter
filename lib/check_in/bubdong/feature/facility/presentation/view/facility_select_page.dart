@@ -57,7 +57,7 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
   final _purposeRepository = RemotePurposeRepository(bubdongApiClient);
 
   Map<Facility, int> _purposeIds = {}; // 서버에 있는 이용대장과 그 id
-  Set<Facility> _locked = {}; // 처음부터 골라져 있고 뺄 수 없는 이용대장 (서버 locked)
+  Set<Facility> _locked = {}; // 처음부터 골라져 있고 뺄 수 없는 이용대장 (휴식)
   bool _isLoading = true; // 이용대장 불러오는 중
   String? _error; // 실패했을 때 보여줄 문구
 
@@ -214,9 +214,9 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
           for (final purpose in purposes)
             ?Facility.byName(purpose.name): purpose.id, // 앱에 없는 이름은 뺌
         };
+        // 휴식은 항상 기본으로 골라져 있고 뺄 수 없음 (Figma 기준, 서버 locked 값과 상관없이)
         _locked = {
-          for (final purpose in purposes)
-            if (purpose.locked) ?Facility.byName(purpose.name),
+          if (_purposeIds.containsKey(Facility.rest)) Facility.rest,
         };
         // 새로 고르는 흐름은 뺄 수 없는 이용대장을 미리 골라 둠 (방명록은 이미 기록에 있음)
         if (guest == null) {
