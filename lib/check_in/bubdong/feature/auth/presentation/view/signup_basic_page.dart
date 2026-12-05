@@ -34,10 +34,10 @@ class _SignupBasicPageState extends State<SignupBasicPage> {
     _phoneController.addListener(() => setState(() {})); // 입력할 때마다 버튼 상태 갱신
   }
 
-  // 번호를 끝까지(10자리 이상) 적었는데 형식이 틀리면 안내
+  // 010으로 시작하지 않거나 끝까지 적었는데 형식이 틀리면 안내
   String? get _formatError {
     final phone = _phoneController.text.trim();
-    if (phone.length < phoneMaxLength - 1 || isValidPhone(phone)) return null;
+    if (!isWrongPhone(phone)) return null;
     return '전화번호를 다시 확인해줘';
   }
 

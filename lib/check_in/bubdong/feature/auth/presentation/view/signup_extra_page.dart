@@ -48,7 +48,7 @@ class _SignupExtraPageState extends State<SignupExtraPage> {
       return '이름은 한글이나 영어로 2글자 이상 적어줘';
     }
     final phone = _phoneController.text.trim();
-    if (phone.length >= phoneMaxLength - 1 && !isValidPhone(phone)) {
+    if (isWrongPhone(phone)) {
       return '전화번호를 다시 확인해줘';
     }
     return null;
