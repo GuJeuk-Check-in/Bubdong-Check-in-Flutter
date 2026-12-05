@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/network/api_client.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/network/api_error.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/storage/recent_visit_store.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/data/remote_user_repository.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/input_rules.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/sign_up_request.dart';
@@ -59,12 +60,20 @@ class _SignupBasicPageState extends State<SignupBasicPage> {
       //조회하는 동안 전화번호가 바뀌었으면 이 결과는 쓰지 않음
       if (_phoneController.text.trim() != phone) return;
       if (userId != null) {
+        // 이용 시간(3시간)이 안 지났으면 새 방명록 대신 이용 대장 조회에서 추가하게 함
+        if (RecentVisitStore.isInUse(phone)) {
+          setState(
+            () => _error = '아직 이용 시간이 남아 있어. 처음 화면의 이용 대장 조회하기에서 추가해줘',
+          );
+          return;
+        }
         //다시 온친구 -> 이용대장 선택화면으로 이동 (방명록 작성에 userId를 씀)
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => FacilitySelectPage(
               visitorType: VisitorType.child,
               userId: userId,
+              phone: phone,
             ),
           ),
         );

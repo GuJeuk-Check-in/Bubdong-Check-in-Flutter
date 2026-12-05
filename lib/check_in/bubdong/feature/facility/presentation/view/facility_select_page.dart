@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/component/bubdong_component.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/network/api_client.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/network/api_error.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/storage/recent_visit_store.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/theme/bubdong_theme.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/data/remote_user_repository.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/check_in_result.dart';
@@ -28,6 +29,7 @@ class FacilitySelectPage extends StatefulWidget {
     this.visitorType = VisitorType.child,
     this.guest,
     this.userId,
+    this.phone,
     this.signUpRequest,
     this.adultGender,
   });
@@ -35,6 +37,7 @@ class FacilitySelectPage extends StatefulWidget {
   final VisitorType visitorType; // 아이·어른에 따라 이용대장 개수와 신청서 여부가 다름
   final GuestbookEntry? guest; // 방명록에서 누른 사람 (없으면 새로 고르는 흐름)
   final int? userId; // 다시 온 친구 (1단계 전화번호 조회 결과, 방명록 작성에 씀)
+  final String? phone; // 다시 온 친구 전화번호 (이용 시간 안에 또 기록하지 않게 저장)
   final SignUpRequest? signUpRequest; // 처음 온 친구 (고른 뒤 회원가입 요청)
   final Gender? adultGender; // 어른 (앞 화면에서 고른 성별, 방명록 작성에 씀)
 
@@ -129,6 +132,9 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       if (createdLogId == null) {
         // 처음: 방문 기록을 만들고, 서버가 true로 준 신청서만 이어서 씀
         final result = await send(purposeIds);
+        // 화면을 나갔어도 기록은 만들어졌으니 먼저 저장 (같은 회원이 이용 시간 안에 또 기록하지 않게)
+        final phone = widget.phone ?? widget.signUpRequest?.phone;
+        if (phone != null) await RecentVisitStore.save(phone);
         if (!mounted) return;
         _createdLogId = result.logId;
         logId = result.logId;
