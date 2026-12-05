@@ -24,7 +24,8 @@ class GuestbookItem extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque, // 카드 빈 곳을 눌러도 동작
       child: Container(
-        height: BubdongLayout.guestbookCardHeight,
+        // 시설이 많으면 칩이 여러 줄이 되어 카드가 늘어남
+        constraints: const BoxConstraints(minHeight: BubdongLayout.guestbookCardHeight),
         padding: BubdongLayout.guestbookCardPadding,
         decoration: BoxDecoration(
           color: BubdongColors.bgSurface,
@@ -45,37 +46,36 @@ class GuestbookItem extends StatelessWidget {
             ),
             const SizedBox(width: BubdongSpacing.s40),
 
-            // 가운데: 선택한 이용대장
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '선택한 이용대장',
-                  style: BubdongTypography.captionSm.copyWith(color: BubdongColors.textCaption),
-                ),
-                const SizedBox(height: BubdongSpacing.s8),
-                Row(
-                  children: [
-                    for (final facility in facilities) ...[
-                      _FacilityTag(label: facility.label),
-                      if (facility != facilities.last) const SizedBox(width: BubdongSpacing.s12),
+            // 가운데: 선택한 이용대장 (남은 공간을 쓰고, 넘치면 다음 줄로)
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '선택한 이용대장',
+                    style: BubdongTypography.captionSm.copyWith(color: BubdongColors.textCaption),
+                  ),
+                  const SizedBox(height: BubdongSpacing.s8),
+                  Wrap(
+                    spacing: BubdongSpacing.s12,
+                    runSpacing: BubdongSpacing.s8,
+                    children: [
+                      for (final facility in facilities) _FacilityTag(label: facility.label),
                     ],
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
+            const SizedBox(width: BubdongSpacing.s20),
 
-            // 남은 공간 → 시간을 오른쪽 끝으로
-            const Spacer(),
-
-            // 오른쪽: 이용한 시간
+            // 오른쪽: 남은 시간
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '이용한 시간',
+                  '남은 시간',
                   style: BubdongTypography.captionSm.copyWith(color: BubdongColors.textCaption),
                 ),
                 Text(

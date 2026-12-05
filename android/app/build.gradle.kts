@@ -22,6 +22,11 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+    // 기본값에서 점(.)으로 시작하는 파일을 빼는 규칙(.*)만 지움 → .env.gujeuk / .env.bubdong 가 APK에 들어감
+    androidResources {
+        ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -55,14 +60,6 @@ android {
 
     flavorDimensions += "app"
     productFlavors {
-        create("gujeuk") {
-            dimension = "app"
-            applicationIdSuffix = ".gujeuk"
-            manifestPlaceholders["appName"] = "구즉 체크인"
-            // 설치된 키오스크의 대기열이 사라지지 않게 applicationId는 바꾸지 않습니다.
-            // 키가 있으면 release를 그 키로 서명합니다. debug 빌드는 build type의 debug 키를 씁니다.
-            signingConfig = signingConfigs.getByName(if (hasReleaseKey) "release" else "debug")
-        }
         create("bubdong") {
             dimension = "app"
             applicationIdSuffix = ".bubdong"

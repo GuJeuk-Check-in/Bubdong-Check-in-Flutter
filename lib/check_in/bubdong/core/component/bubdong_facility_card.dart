@@ -62,7 +62,7 @@ class BubdongFacilityCard extends StatelessWidget {
 
   final String title; // 시설 이름
   final String? subtitle; // 예: 신청서 작성 (기본·선택됨에서만 보임)
-  final int? remainingMinutes; // 자리 없음일 때 남은 시간(분)
+  final int? remainingMinutes; // 남은 시간(분): 자리 없음, 이용 중(신청서 있는 시설)일 때
   final BubdongCardColor color;
   final BubdongCardStatus status;
   final VoidCallback? onTap; // 자리 없음이면 눌리지 않음
@@ -163,6 +163,14 @@ class BubdongFacilityCard extends StatelessWidget {
             background: BubdongColors.cardInUseBadgeBg,
             textColor: BubdongColors.cardInUseBadgeText,
           ),
+          // Figma inUse 인터넷: 뱃지 아래 "남은 시간 : 00분"
+          if (remainingMinutes != null)
+            Text(
+              '남은 시간 : ${remainingMinutes!.toString().padLeft(2, '0')}분',
+              style: BubdongTypography.bodyMd.copyWith(
+                color: BubdongColors.textCardSubtitle,
+              ),
+            ),
         ];
     }
   }

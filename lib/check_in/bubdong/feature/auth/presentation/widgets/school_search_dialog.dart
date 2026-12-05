@@ -13,9 +13,12 @@ class SchoolSearchDialog extends StatefulWidget {
 
   final String? selectedName; // 전에 고른 학교 (목록에서 주황으로 표시)
 
-  /// 팝업을 띄우고, 고른 학교 이름을 돌려줌 (닫으면 null)
-  static Future<String?> show(BuildContext context, {String? selectedName}) {
-    return showDialog<String>(
+  /// 팝업을 띄우고, 고른 학교 이름·종류를 돌려줌 (닫으면 null)
+  static Future<SchoolPick?> show(
+    BuildContext context, {
+    String? selectedName,
+  }) {
+    return showDialog<SchoolPick>(
       context: context,
       barrierColor: BubdongColors.overlay,
       builder: (_) => SchoolSearchDialog(selectedName: selectedName),
@@ -196,8 +199,10 @@ class _SchoolSearchDialogState extends State<SchoolSearchDialog> {
         name: _schools[i].name,
         address: _schools[i].address,
         selected: _schools[i].name == widget.selectedName,
-        onTap: () =>
-            Navigator.of(context).pop(_schools[i].name), // 누르면 바로 고르고 닫음
+        onTap: () => Navigator.of(context).pop((
+          name: _schools[i].name,
+          type: _schools[i].type,
+        )), // 누르면 바로 고르고 닫음
       ),
     );
   }

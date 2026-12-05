@@ -114,6 +114,9 @@ abstract final class BubdongColors {
   // 주황 등 진한 배경 위의 흰 글자
   static const textOnPrimary = BubdongPalette.white;
 
+  // 취소할 수 없는 이용대장 팝업 (Figma 휴식 취소 모달)
+  static const lockedDialogAccent = BubdongPalette.red500; // 느낌표·제목·계속하기 버튼
+
   // 진입 화면 카드 테두리 (Figma 진입 화면 카드)
   static const homeMenuLedgerBorder = BubdongPalette.orange500; // 이용 대장 조회 (MainColor)
   static const homeMenuChildBorder = BubdongPalette.yellow200; // 아이들 방문 기록 (주황색/yellow)
@@ -171,7 +174,7 @@ abstract final class BubdongColors {
   static const borderSchoolResult = BubdongPalette.gray45; // 결과 기본 테두리 (Figma color/grey/42 #6A6A6A)
   static const textDialogLabel = BubdongPalette.inkSoft; // "학교 이름" (Figma #2F2F33)
   static const textResultCount = BubdongPalette.slate500; // "검색 결과 N개" (Figma #76767C)
-  static const textCaption = BubdongPalette.gray50; // "선택한 이용대장", "이용한 시간" (Figma 법동/grey/50 #808080)
+  static const textCaption = BubdongPalette.gray50; // "선택한 이용대장", "남은 시간" (Figma 법동/grey/50 #808080)
 
   // 자동 저장 토스트 (방명록에서 들어간 이용대장 선택)
   static const toastAutoSaveBg = BubdongPalette.orange50; // Figma Main_soft

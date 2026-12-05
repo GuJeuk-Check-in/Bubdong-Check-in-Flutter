@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/component/bubdong_component.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/core/theme/bubdong_theme.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/school_repository.dart';
+import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/sign_up_request.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/domain/visit_route.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/presentation/widgets/school_search_dialog.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/presentation/widgets/signup_header.dart';
 import 'package:gujeuk_check_in_flutter_v2/check_in/bubdong/feature/auth/presentation/view/signup_consent_page.dart';
 
 class SignupExtraSecondPage extends StatefulWidget {
-  const SignupExtraSecondPage({super.key});
+  const SignupExtraSecondPage({super.key, required this.request});
+
+  final SignUpRequest request; // 앞 화면까지 적은 값
 
   @override
   State<SignupExtraSecondPage> createState() => _SignupExtraSecondPageState();
@@ -22,13 +26,17 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
   final _addressController = TextEditingController();
   final _otherRouteController = TextEditingController(); // 방문 경로 기타
 
-  List<TextEditingController> get _controllers =>
-      [_schoolController, _gradeController, _addressController, _otherRouteController];
+  List<TextEditingController> get _controllers => [
+    _schoolController,
+    _gradeController,
+    _addressController,
+    _otherRouteController,
+  ];
 
   // 칸을 다 채우고 방문 경로를 골라야 다음 (기타면 내용까지)
   bool get _isValid =>
       _schoolController.text.trim().isNotEmpty &&
-      _gradeController.text.trim().isNotEmpty &&
+      (int.tryParse(_gradeController.text.trim()) ?? 0) >= 1 && // 학년은 1부터
       _addressController.text.trim().isNotEmpty &&
       _visitRoute != null &&
       (_visitRoute != VisitRoute.other ||
@@ -51,12 +59,34 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
   }
 
   // 학교 검색 팝업에서 고른 학교를 학교 칸에 넣음
+  SchoolPick? _pickedSchool; // 팝업에서 고른 학교 (종류를 요청에 넣으려고 기억)
+
   Future<void> _searchSchool() async {
     final school = await SchoolSearchDialog.show(
       context,
       selectedName: _schoolController.text,
     );
-    if (school != null) _schoolController.text = school;
+    if (school == null) return;
+    _pickedSchool = school;
+    _schoolController.text = school.name;
+  }
+
+  /// 이 화면에서 적은 값을 요청에 담아 동의 화면으로
+  void _next() {
+    final request = widget.request.copyWith(
+      school: _schoolController.text.trim(),
+      schoolType: _pickedSchool?.type, // 학교 칸은 검색으로만 채워짐
+      grade: int.parse(_gradeController.text.trim()),
+      address: _addressController.text.trim(),
+      route: _visitRoute,
+      routeDetail: _visitRoute == VisitRoute.other
+          ? _otherRouteController.text
+                .trim() // 기타면 직접 적은 내용
+          : null,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => SignupConsentPage(request: request)),
+    );
   }
 
   @override
@@ -84,6 +114,8 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
                         label: '학교가 뭐야?',
                         hintText: '친구의 학교를 알려줘',
                         controller: _schoolController,
+                        readOnly: true, // 서버가 검색으로 고른 학교만 받음
+                        onTap: _searchSchool,
                       ),
                     ),
                     const SizedBox(width: BubdongSpacing.s20),
@@ -174,11 +206,7 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
           const SizedBox(height: BubdongSpacing.s64),
           BubdongActionRow(
             onPrevious: () => Navigator.of(context).pop(),
-            onNext: _isValid
-                ? () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SignupConsentPage()),
-                    )
-                : null, // 다 채워야 누를 수 있음
+            onNext: _isValid ? _next : null, // 다 채워야 누를 수 있음
           ),
         ],
       ),
