@@ -9,6 +9,7 @@ class SeatChips extends StatelessWidget {
     required this.seatCount,
     required this.selected,
     required this.onSelect,
+    this.blocked = const {},
   });
 
   static const _columnCount = 5;
@@ -16,6 +17,7 @@ class SeatChips extends StatelessWidget {
   final int seatCount;
   final int? selected; // 고른 좌석 번호 (없으면 null)
   final ValueChanged<int> onSelect;
+  final Set<int> blocked; // 고를 수 없는 좌석 (회색, 눌리지 않음)
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +45,7 @@ class SeatChips extends StatelessWidget {
               variant: seat == selected
                   ? BubdongButtonVariant.seatSelected
                   : BubdongButtonVariant.seat,
-              onPressed: () => onSelect(seat),
+              onPressed: blocked.contains(seat) ? null : () => onSelect(seat),
             ),
           ),
         for (var i = row.length; i < _columnCount; i++)

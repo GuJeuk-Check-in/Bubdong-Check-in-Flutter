@@ -31,6 +31,9 @@ class ComputerApplyPage extends StatefulWidget {
 class _ComputerApplyPageState extends State<ComputerApplyPage> {
   static const _seatCount = 10;
 
+  /// 고장 나서 쓸 수 없는 좌석 (15회 방문 회의, 고치면 여기서 빼고 shorebird patch)
+  static const _brokenSeats = {5, 10};
+
   final _purposeController = TextEditingController();
   int? _seat;
 
@@ -143,6 +146,7 @@ class _ComputerApplyPageState extends State<ComputerApplyPage> {
                   child: SeatChips(
                     seatCount: _seatCount,
                     selected: _seat,
+                    blocked: _brokenSeats,
                     onSelect: (seat) => setState(() => _seat = seat),
                   ),
                 ),
