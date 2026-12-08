@@ -339,19 +339,35 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       ? _selected.where((f) => f.needsApplication).toList()
       : const [];
 
+  /// 마지막 글자에 받침이 있는지 (과/와, 은/는 고르기)
+  static bool _hasBatchim(String word) {
+    final code = word.codeUnitAt(word.length - 1) - 0xAC00;
+    return code >= 0 && code < 11172 && code % 28 != 0;
+  }
+
   void _toggle(Facility facility) {
     if (_isSubmitting) return; // 요청 중에는 선택을 바꾸지 않음 (보낸 선택과 신청서가 어긋나지 않게)
     if (_locked.contains(facility) && _selected.contains(facility)) {
       LockedFacilityDialog.show(context, facility);
       return;
     }
-    // 노래방·탁구는 한 번에 하나만 신청할 수 있음 (서버가 두 번째 신청을 409로 막음)
-    const oneAtATime = {Facility.karaoke, Facility.tableTennis};
-    if (widget.visitorType.writesApplication &&
-        oneAtATime.contains(facility) &&
-        !_selected.contains(facility) &&
-        _selected.any(oneAtATime.contains)) {
-      setState(() => _submitError = '노래방과 탁구는 한 번에 하나만 고를 수 있어');
+    // 탁구는 노래방·인터넷과 같이 고를 수 없음 (노래방·탁구는 서버가 두 번째 신청을 409로 막음, 인터넷·탁구는 팀 결정)
+    const notTogether = {
+      Facility.tableTennis: {Facility.karaoke, Facility.internet},
+      Facility.karaoke: {Facility.tableTennis},
+      Facility.internet: {Facility.tableTennis},
+    };
+    final conflict =
+        widget.visitorType.writesApplication && !_selected.contains(facility)
+        ? _selected.where((f) => notTogether[facility]?.contains(f) ?? false)
+        : const <Facility>[];
+    if (conflict.isNotEmpty) {
+      final a = conflict.first.label;
+      final b = facility.label;
+      setState(
+        () => _submitError =
+            '$a${_hasBatchim(a) ? '과' : '와'} $b${_hasBatchim(b) ? '은' : '는'} 한 번에 하나만 고를 수 있어',
+      );
       return;
     }
     setState(() {
