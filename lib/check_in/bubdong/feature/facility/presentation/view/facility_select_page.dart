@@ -351,15 +351,12 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       LockedFacilityDialog.show(context, facility);
       return;
     }
-    // 탁구는 노래방·인터넷과 같이 고를 수 없음 (노래방·탁구는 서버가 두 번째 신청을 409로 막음, 인터넷·탁구는 팀 결정)
-    const notTogether = {
-      Facility.tableTennis: {Facility.karaoke, Facility.internet},
-      Facility.karaoke: {Facility.tableTennis},
-      Facility.internet: {Facility.tableTennis},
-    };
+    // 신청서 있는 이용대장(인터넷·탁구·노래방)은 한 번에 하나만 (서버가 이용 중인 회원의 두 번째 신청을 409로 막음)
     final conflict =
-        widget.visitorType.writesApplication && !_selected.contains(facility)
-        ? _selected.where((f) => notTogether[facility]?.contains(f) ?? false)
+        widget.visitorType.writesApplication &&
+            facility.needsApplication &&
+            !_selected.contains(facility)
+        ? _selected.where((f) => f.needsApplication)
         : const <Facility>[];
     if (conflict.isNotEmpty) {
       final a = conflict.first.label;
