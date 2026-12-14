@@ -70,6 +70,8 @@ abstract final class BubdongColors {
   static const actionPrimaryPressed = BubdongPalette.orange700;
   static const actionPrimary = BubdongPalette.orange500;
   static const actionDisabled = BubdongPalette.gray60;
+  static const seatBrokenBg = BubdongPalette.gray80; // 고장 난 PC 좌석 (Figma 법동/grey/80)
+  static const seatBroken = BubdongPalette.gray30; // 고장 난 좌석 테두리·글자·빗금 (Figma 법동/grey/30)
 
   //텍스트
   static const textPrimary = BubdongPalette.gray0;
