@@ -56,7 +56,8 @@ class _GuestbookListPageState extends State<GuestbookListPage> {
       };
       setState(() {
         _entries = [
-          for (final log in logs)
+          // 이용 시간이 끝난 기록(남은 시간 0분)은 목록에 안 보임
+          for (final log in logs.where((log) => log.organRemainTime > 0))
             GuestbookEntry(
               id: log.id,
               name: log.name,
