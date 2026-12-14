@@ -44,8 +44,11 @@ class _SignupExtraPageState extends State<SignupExtraPage> {
   // 칸 아래 안내 (적었는데 형식이 틀렸을 때)
   String? get _guide {
     final name = _nameController.text.trim();
-    if (name.isNotEmpty && !isValidName(name)) {
-      return '이름은 한글이나 영어로 2글자 이상 적어줘';
+    // 한글을 조합하는 중(ㅂ → 바 → 박)에는 안내하지 않음
+    final composing = _nameController.value.isComposingRangeValid;
+    if (name.isNotEmpty && !composing) {
+      final error = nameError(name);
+      if (error != null) return error;
     }
     final phone = _phoneController.text.trim();
     if (isWrongPhone(phone)) {
@@ -304,16 +307,10 @@ class _SignupExtraPageState extends State<SignupExtraPage> {
               ],
             ),
           ),
-          const SizedBox(height: BubdongSpacing.s64),
-          if ((_error ?? _guide) != null) ...[
-            Text(
-              (_error ?? _guide)!,
-              style: BubdongTypography.bodySm.copyWith(
-                color: BubdongColors.borderError,
-              ),
-            ),
-            const SizedBox(height: BubdongSpacing.s12),
-          ],
+          BubdongErrorGap(
+            height: BubdongSpacing.s64,
+            message: _error ?? _guide,
+          ),
           BubdongActionRow(
             onPrevious: () => Navigator.of(context).pop(),
             onNext: _isValid ? _next : null, // 다 채워야 누를 수 있음

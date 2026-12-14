@@ -160,16 +160,10 @@ class _ComputerApplyPageState extends State<ComputerApplyPage> {
               ],
             ),
           ),
-          const SizedBox(height: BubdongLayout.applyCardToButtonGap),
-          if (_error != null) ...[
-            Text(
-              _error!,
-              style: BubdongTypography.bodySm.copyWith(
-                color: BubdongColors.borderError,
-              ),
-            ),
-            const SizedBox(height: BubdongSpacing.s12),
-          ],
+          BubdongErrorGap(
+            height: BubdongLayout.applyCardToButtonGap,
+            message: _error,
+          ),
           BubdongActionRow(
             nextLabel: '컴퓨터 신청하기', // Figma 문구
             onPrevious: () => Navigator.of(context).pop(),

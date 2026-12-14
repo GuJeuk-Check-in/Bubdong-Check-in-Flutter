@@ -6,6 +6,14 @@ abstract final class BubdongLayout {
   static const double designWidth = 1920;
   static const double designHeight = 1080;
 
+  // 화면 맨 위와 "법동 청소년 문화센터" 사이 (Figma 제목 있는 화면 모두 y=40)
+  static const double pageTop = 40;
+
+  // 작은 글자만 Figma보다 조금 크게 (패드에서 글자가 작다는 QA 의견)
+  // 제목·카드 글자는 Figma 그대로 둬서 화면 배치는 Figma와 같게 유지
+  static const double smallTextScale = 1.1;
+  static const double smallTextMaxSize = 24; // 이 크기 이하 글자만 키움 (본문·안내·버튼)
+
   // 이용대장 선택 화면 (Figma 사이트 흐름 10장 카드 화면)
   static const double facilityGridWidth = 1340; // 카드 4장 줄 너비
   static const double facilityGridRowGap = 60; // 카드 줄 사이

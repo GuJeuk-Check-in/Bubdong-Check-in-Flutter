@@ -37,6 +37,7 @@ class BubdongScreenScale extends StatelessWidget {
                 padding: media.padding / scale,
                 viewPadding: media.viewPadding / scale,
                 viewInsets: media.viewInsets / scale,
+                textScaler: const _SmallTextScaler(),
               ),
               child: child,
             ),
@@ -45,4 +46,18 @@ class BubdongScreenScale extends StatelessWidget {
       },
     );
   }
+}
+
+/// 작은 글자(본문·안내·버튼)만 키우고 제목은 Figma 크기 그대로 둠
+class _SmallTextScaler extends TextScaler {
+  const _SmallTextScaler();
+
+  @override
+  double scale(double fontSize) => fontSize <= BubdongLayout.smallTextMaxSize
+      ? fontSize * BubdongLayout.smallTextScale
+      : fontSize;
+
+  @override
+  // ignore: deprecated_member_use
+  double get textScaleFactor => BubdongLayout.smallTextScale;
 }

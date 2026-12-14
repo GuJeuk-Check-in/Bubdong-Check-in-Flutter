@@ -110,7 +110,7 @@ class _SignupBasicPageState extends State<SignupBasicPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  "반가워! 법동청소년문화센터에 다시 와줘서 고마워",
+                  "반가워! 법동청소년문화센터에 와줘서 고마워",
                   style: BubdongTypography.titleLg.copyWith(
                     color: BubdongColors.textAccent,
                   ),
@@ -133,16 +133,11 @@ class _SignupBasicPageState extends State<SignupBasicPage> {
                   ],
                   controller: _phoneController,
                 ),
-                if ((_error ?? _formatError) != null) ...[
-                  const SizedBox(height: BubdongSpacing.s12),
-                  Text(
-                    (_error ?? _formatError)!,
-                    style: BubdongTypography.bodySm.copyWith(
-                      color: BubdongColors.borderError,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: BubdongLayout.signupBasicButtonGap),
+                BubdongErrorGap(
+                  height: BubdongLayout.signupBasicButtonGap,
+                  message: _error ?? _formatError,
+                  alignTop: true,
+                ),
                 BubdongButton(
                   label: "다음으로 넘어가기 →",
                   variant: BubdongButtonVariant.primaryLarge,

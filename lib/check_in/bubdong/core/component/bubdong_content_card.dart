@@ -15,14 +15,14 @@ class BubdongContentCard extends StatelessWidget {
   final double width;
   final EdgeInsets padding;
   final Widget child;
-  final double? height; // 없으면 내용 높이만큼
+  final double? height; // Figma 높이 (글자가 커져 넘치면 늘어남), 없으면 내용 높이만큼
   final BorderRadius borderRadius; // 신청 완료 카드는 48
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: width,
-      height: height,
+      constraints: height == null ? null : BoxConstraints(minHeight: height!),
       padding: padding,
       decoration: BoxDecoration(
         color: BubdongColors.bgSurface,

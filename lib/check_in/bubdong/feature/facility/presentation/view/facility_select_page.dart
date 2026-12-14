@@ -513,16 +513,10 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
                   ),
               ],
             ),
-            const SizedBox(height: BubdongLayout.facilitySummaryToButtonGap),
-            if (_submitError != null) ...[
-              Text(
-                _submitError!,
-                style: BubdongTypography.bodySm.copyWith(
-                  color: BubdongColors.borderError,
-                ),
-              ),
-              const SizedBox(height: BubdongSpacing.s12),
-            ],
+            BubdongErrorGap(
+              height: BubdongLayout.facilitySummaryToButtonGap,
+              message: _submitError,
+            ),
             BubdongActionRow(
               onPrevious: () => Navigator.of(context).maybePop(),
               onNext: _selected.isEmpty

@@ -150,16 +150,10 @@ class _PeopleApplyPageState extends State<PeopleApplyPage> {
               ],
             ),
           ),
-          const SizedBox(height: BubdongLayout.applyCardToButtonGap),
-          if (_error != null) ...[
-            Text(
-              _error!,
-              style: BubdongTypography.bodySm.copyWith(
-                color: BubdongColors.borderError,
-              ),
-            ),
-            const SizedBox(height: BubdongSpacing.s12),
-          ],
+          BubdongErrorGap(
+            height: BubdongLayout.applyCardToButtonGap,
+            message: _error,
+          ),
           BubdongActionRow(
             nextLabel: _buttonLabel,
             onPrevious: () => Navigator.of(context).pop(),

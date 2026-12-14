@@ -12,6 +12,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BubdongBaseScaffold(
+      alignTop: false, // Figma 처음 화면은 제목 없이 가운데
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

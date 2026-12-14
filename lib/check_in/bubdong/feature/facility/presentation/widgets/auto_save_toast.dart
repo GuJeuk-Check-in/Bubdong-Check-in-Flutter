@@ -34,7 +34,8 @@ class AutoSaveToast extends StatelessWidget {
   Widget _buildCounting() {
     return Container(
       width: BubdongLayout.autoSaveToastWidth,
-      height: BubdongLayout.toastHeight,
+      // Figma 높이가 기본, 글자가 커지면 늘어남
+      constraints: const BoxConstraints(minHeight: BubdongLayout.toastHeight),
       padding: BubdongLayout.toastPadding,
       decoration: const BoxDecoration(
         color: BubdongColors.toastAutoSaveBg,
@@ -104,7 +105,8 @@ class AutoSaveToast extends StatelessWidget {
   Widget _buildSaved() {
     return Container(
       width: BubdongLayout.savedToastWidth,
-      height: BubdongLayout.toastHeight,
+      // Figma 높이가 기본, 글자가 커지면 늘어남
+      constraints: const BoxConstraints(minHeight: BubdongLayout.toastHeight),
       // 글자 묶음 왼쪽 24, 세로 가운데 (Figma X 24 · Y 19, 위아래 19씩)
       padding: BubdongLayout.toastPadding,
       decoration: BoxDecoration(

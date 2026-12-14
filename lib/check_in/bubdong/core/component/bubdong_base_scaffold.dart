@@ -8,9 +8,13 @@ class BubdongBaseScaffold extends StatelessWidget {
     this.showHomeButton = false,
     this.homeEnabled = true,
     this.topRight,
+    this.alignTop = true,
   });
 
   final bool showHomeButton;
+
+  /// true면 내용을 위에 붙임 (Figma 제목 있는 화면), false면 가운데 (처음 화면)
+  final bool alignTop;
 
   /// false면 "처음으로"를 눌러도 나가지 않음 (요청 중에 화면이 사라져 결과를 놓치지 않게)
   final bool homeEnabled;
@@ -40,7 +44,17 @@ class BubdongBaseScaffold extends StatelessWidget {
                     constraints: BoxConstraints(
                       minHeight: constraints.maxHeight,
                     ),
-                    child: Center(child: child),
+                    child: alignTop
+                        ? Align(
+                            alignment: Alignment.topCenter,
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                top: BubdongLayout.pageTop,
+                              ),
+                              child: child,
+                            ),
+                          )
+                        : Center(child: child),
                   ),
                 ),
               ),
@@ -77,6 +91,7 @@ class BubdongBaseScaffold extends StatelessWidget {
                               '처음으로',
                               style: BubdongTypography.bodySm.copyWith(
                                 color: BubdongColors.textPlaceholder,
+                                fontSize: 25,
                               ),
                             ),
                           ],

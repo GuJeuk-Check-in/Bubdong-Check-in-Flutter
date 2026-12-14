@@ -228,7 +228,10 @@ class _SchoolResultItem extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        height: BubdongLayout.schoolResultHeight,
+        // Figma 높이가 기본, 글자가 커지면 그만큼 늘어남
+        constraints: const BoxConstraints(
+          minHeight: BubdongLayout.schoolResultHeight,
+        ),
         padding: BubdongLayout.schoolResultPadding,
         decoration: BoxDecoration(
           color: selected ? BubdongColors.brandSubtle : BubdongColors.bgSurface,

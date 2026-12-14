@@ -50,9 +50,14 @@ class HomeMenuCard extends StatelessWidget {
               height: BubdongLayout.homeMenuImageHeight,
             ),
             const SizedBox(height: BubdongSpacing.s40),
-            Text(
-              label,
-              style: BubdongTypography.cardTitle.copyWith(color: spec.text),
+            // 글자를 키워도 한 줄로 (카드보다 길면 그만큼만 줄임)
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: BubdongTypography.cardTitle.copyWith(color: spec.text),
+              ),
             ),
           ],
         ),

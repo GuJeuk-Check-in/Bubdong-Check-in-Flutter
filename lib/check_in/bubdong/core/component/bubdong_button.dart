@@ -108,29 +108,33 @@ class _BubdongButtonState extends State<BubdongButton> {
           borderRadius: spec.radius,
           boxShadow: colors.shadows,
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (widget.icon != null) ...[
-              widget.icon!,
-              const SizedBox(width: BubdongSpacing.s16), // 아이콘과 글자 사이
-            ],
-            Text(
-              widget.label,
-              style: spec.textStyle.copyWith(color: colors.text),
-            ),
-            if (widget.isLoading) ...[
-              const SizedBox(width: BubdongSpacing.s16),
-              SizedBox.square(
-                dimension: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 3,
-                  color: colors.text,
-                ),
+        // 글자가 버튼보다 길면 넘치지 않게 그만큼만 줄임 (예: 탁구•포켓볼 신청하기)
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (widget.icon != null) ...[
+                widget.icon!,
+                const SizedBox(width: BubdongSpacing.s16), // 아이콘과 글자 사이
+              ],
+              Text(
+                widget.label,
+                style: spec.textStyle.copyWith(color: colors.text),
               ),
+              if (widget.isLoading) ...[
+                const SizedBox(width: BubdongSpacing.s16),
+                SizedBox.square(
+                  dimension: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    color: colors.text,
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
