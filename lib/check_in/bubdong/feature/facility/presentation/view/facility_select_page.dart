@@ -352,11 +352,17 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
       return;
     }
     // 신청서 있는 이용대장(인터넷·탁구·노래방)은 한 번에 하나만 (서버가 이용 중인 회원의 두 번째 신청을 409로 막음)
+    // 방명록에서 들어왔으면 이미 고른 채 아직 안 끝난 신청서도 같이 봄
     final conflict =
         widget.visitorType.writesApplication &&
             facility.needsApplication &&
             !_selected.contains(facility)
-        ? _selected.where((f) => f.needsApplication)
+        ? Facility.values.where(
+            (f) =>
+                f != facility &&
+                f.needsApplication &&
+                (_selected.contains(f) || _hasOpenForm(f)),
+          )
         : const <Facility>[];
     if (conflict.isNotEmpty) {
       final a = conflict.first.label;
@@ -394,6 +400,14 @@ class _FacilitySelectPageState extends State<FacilitySelectPage>
     return guest.completedFacilities.contains(facility)
         ? BubdongCardStatus.completed
         : BubdongCardStatus.inUse;
+  }
+
+  /// 방명록에 이미 고른 신청서가 아직 끝나지 않았는지 (이용 중이거나 아직 신청 전)
+  bool _hasOpenForm(Facility facility) {
+    final form = _formStatusOf(facility);
+    return form != null &&
+        form.selected &&
+        form.state != ApplyFormState.success;
   }
 
   /// 상세조회에서 받은 그 이용대장의 신청서 상태 (신청서 없는 이용대장이면 null)
