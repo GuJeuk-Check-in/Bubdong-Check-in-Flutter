@@ -19,6 +19,19 @@ bool isWrongPhone(String phone) {
 
 bool isValidName(String name) => _namePattern.hasMatch(name.trim());
 
+final _jamoPattern = RegExp(r'[ㄱ-ㅎㅏ-ㅣ]');
+final _notNameCharPattern = RegExp(r'[^가-힣a-zA-Z]');
+
+/// 이름이 왜 틀렸는지 알려주는 문구 (맞으면 null)
+String? nameError(String name) {
+  final n = name.trim();
+  if (_jamoPattern.hasMatch(n)) return '자음이나 모음만 따로 쓸 수 없어';
+  if (_notNameCharPattern.hasMatch(n)) return '이름은 한글이나 영어로만 적어줘';
+  if (n.length < 2) return '이름은 2글자 이상 적어줘';
+  if (n.length > 20) return '이름은 20글자까지 적을 수 있어';
+  return null;
+}
+
 /// 생년월일이 오늘보다 늦지 않은지
 bool isPastOrToday(DateTime date) {
   final now = DateTime.now();
