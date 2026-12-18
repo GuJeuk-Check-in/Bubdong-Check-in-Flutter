@@ -28,8 +28,8 @@ class AgreeAllBox extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 22,
-                  height: 22,
+                  width: BubdongLayout.consentCheckSize,
+                  height: BubdongLayout.consentCheckSize,
                   decoration: BoxDecoration(
                     color: checked
                         ? BubdongColors.brandPrimary
@@ -45,7 +45,7 @@ class AgreeAllBox extends StatelessWidget {
                   child: checked
                       ? const Icon(
                           Icons.check,
-                          size: 16,
+                          size: BubdongLayout.consentCheckSize - 8,
                           color: BubdongColors.bgSurface,
                         )
                       : null,
@@ -54,6 +54,7 @@ class AgreeAllBox extends StatelessWidget {
                 Text(
                   '모두 동의합니다',
                   style: BubdongTypography.subtitle.copyWith(
+                    fontSize: BubdongLayout.consentTitleSize,
                     color: BubdongColors.textPrimary,
                   ),
                 ),
@@ -64,6 +65,7 @@ class AgreeAllBox extends StatelessWidget {
               '민간정보 수집이용, 개인정보의 수집 및 이용, 온라인신청 서비스 정책, 고유식별정보 수집 및 이용 항목에 대해 모두 동의합니다.\n'
               '각 사항에 대한 동의 여부를 개별적으로 선택하실 수 있으며, 선택 동의 사항에 대한 동의를 거부하여도 서비스를 이용하실 수 있습니다.',
               style: BubdongTypography.bodySm.copyWith(
+                fontSize: BubdongLayout.consentBodySize,
                 color: BubdongColors.textPlaceholder,
               ),
             ),
