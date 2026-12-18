@@ -129,7 +129,7 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
                       flex: 1,
                       child: BubdongInput(
                         label: '학년이 뭐야?',
-                        hintText: '3',
+                        hintText: '', // 예시 숫자가 있으면 채워진 줄 앎 (법동 피드백)
                         suffixText: '학년',
                         controller: _gradeController,
                         keyboardType: TextInputType.number,
