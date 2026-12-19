@@ -83,8 +83,7 @@ class _BubdongInputState extends State<BubdongInput> {
                 enabled: widget.enabled,
                 readOnly: widget.readOnly,
                 onTap: widget.onTap,
-                expands: true, // 고정 높이를 꽉 채움
-                maxLines: null,
+                maxLines: 1, // 한 줄 입력 (긴 글자는 옆으로 밀림)
                 textAlignVertical: TextAlignVertical.center,
                 onChanged: field.didChange,
                 // 입력할 때마다 FormField에 알려줌
@@ -92,6 +91,10 @@ class _BubdongInputState extends State<BubdongInput> {
                   color: BubdongColors.textPrimary,
                 ),
                 decoration: InputDecoration(
+                  // 고정 높이를 꽉 채움 (글자는 세로 가운데)
+                  constraints: const BoxConstraints.tightFor(
+                    height: BubdongLayout.fieldHeight,
+                  ),
                   suffixText: widget.suffixText,
                   suffixStyle: BubdongTypography.placeHolder.copyWith(
                     color: BubdongColors.textPrimary,
