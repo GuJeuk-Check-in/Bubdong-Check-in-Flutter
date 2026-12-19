@@ -75,13 +75,15 @@ class _BubdongInputState extends State<BubdongInput> {
               ),
               child: TextField(
                 controller: widget.controller,
-                keyboardType: widget.keyboardType, // 받은 값을 실제 입력칸에 넘김
+                // 받은 값을 실제 입력칸에 넘김 (안 받으면 한 줄 글자, 여러 줄이면 엔터가 줄바꿈이 됨)
+                keyboardType: widget.keyboardType ?? TextInputType.text,
+                // 엔터(완료)를 누르면 키보드를 내림
+                textInputAction: TextInputAction.done,
                 inputFormatters: widget.inputFormatters,
                 enabled: widget.enabled,
                 readOnly: widget.readOnly,
                 onTap: widget.onTap,
-                expands: true, // 고정 높이를 꽉 채움
-                maxLines: null,
+                maxLines: 1, // 한 줄 입력 (긴 글자는 옆으로 밀림)
                 textAlignVertical: TextAlignVertical.center,
                 onChanged: field.didChange,
                 // 입력할 때마다 FormField에 알려줌
@@ -89,6 +91,10 @@ class _BubdongInputState extends State<BubdongInput> {
                   color: BubdongColors.textPrimary,
                 ),
                 decoration: InputDecoration(
+                  // 고정 높이를 꽉 채움 (글자는 세로 가운데)
+                  constraints: const BoxConstraints.tightFor(
+                    height: BubdongLayout.fieldHeight,
+                  ),
                   suffixText: widget.suffixText,
                   suffixStyle: BubdongTypography.placeHolder.copyWith(
                     color: BubdongColors.textPrimary,
@@ -125,7 +131,9 @@ class _BubdongInputState extends State<BubdongInput> {
 
             // 에러 글자 (에러일 때만)
             if (hasError) ...[
-              const SizedBox(height: BubdongSpacing.s10), // 입력칸과 에러 글자 사이 (Figma 입력/Wrong)
+              const SizedBox(
+                height: BubdongSpacing.s10,
+              ), // 입력칸과 에러 글자 사이 (Figma 입력/Wrong)
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: BubdongSpacing.s4,

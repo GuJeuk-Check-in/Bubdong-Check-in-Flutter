@@ -35,7 +35,9 @@ class ConsentArticleItem extends StatelessWidget {
         color: expanded ? BubdongColors.brandSubtle : BubdongColors.bgSurface,
         borderRadius: BubdongRadius.r15All,
         border: Border.all(
-          color: expanded ? BubdongColors.brandPrimary : BubdongColors.borderCard,
+          color: expanded
+              ? BubdongColors.brandPrimary
+              : BubdongColors.borderCard,
           width: 2,
         ),
       ),
@@ -51,11 +53,17 @@ class ConsentArticleItem extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: BubdongTypography.subtitle.copyWith(color: BubdongColors.textPrimary),
+                    style: BubdongTypography.subtitle.copyWith(
+                      fontSize: BubdongLayout.consentTitleSize,
+                      color: BubdongColors.textPrimary,
+                    ),
                   ),
                 ),
                 Icon(
-                  expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                  expanded
+                      ? Icons.keyboard_arrow_up
+                      : Icons.keyboard_arrow_down,
+                  size: BubdongLayout.consentRadioSize,
                   color: BubdongColors.textPrimary,
                 ),
               ],
@@ -81,7 +89,7 @@ class ConsentArticleItem extends StatelessWidget {
                   selected: agreed == true,
                   onTap: () => onAgreeChanged(true),
                 ),
-                const SizedBox(width: BubdongSpacing.s24),
+                const SizedBox(width: BubdongSpacing.s40),
                 _ConsentRadio(
                   label: '동의안함',
                   selected: agreed == false,
@@ -127,7 +135,10 @@ class _ArticleContentState extends State<_ArticleContent> {
           padding: const EdgeInsets.only(right: BubdongSpacing.s24),
           child: Text(
             widget.content,
-            style: BubdongTypography.bodySm.copyWith(color: BubdongColors.textPrimary),
+            style: BubdongTypography.bodySm.copyWith(
+              fontSize: BubdongLayout.consentBodySize,
+              color: BubdongColors.textPrimary,
+            ),
           ),
         ),
       ),
@@ -152,34 +163,46 @@ class _ConsentRadio extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 20,
-            height: 20,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: selected ? BubdongColors.brandPrimary : BubdongColors.textPrimary,
-                width: 2,
+      // 손가락으로 누르기 쉽게 위아래 여백까지 누르는 곳으로
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: BubdongSpacing.s8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: BubdongLayout.consentRadioSize,
+              height: BubdongLayout.consentRadioSize,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: selected
+                      ? BubdongColors.brandPrimary
+                      : BubdongColors.textPrimary,
+                  width: 2,
+                ),
+              ),
+              child: selected
+                  ? Container(
+                      width: BubdongLayout.consentRadioSize / 2,
+                      height: BubdongLayout.consentRadioSize / 2,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: BubdongColors.brandPrimary,
+                      ),
+                    )
+                  : null,
+            ),
+            const SizedBox(width: BubdongSpacing.s12),
+            Text(
+              label,
+              style: BubdongTypography.subtitle.copyWith(
+                fontSize: BubdongLayout.consentTitleSize,
+                color: BubdongColors.textPrimary,
               ),
             ),
-            child: selected
-                ? Container(
-              width: 10,
-              height: 10,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: BubdongColors.brandPrimary,
-              ),
-            )
-                : null,
-          ),
-          const SizedBox(width: BubdongSpacing.s8),
-          Text(label, style: BubdongTypography.subtitle.copyWith(color: BubdongColors.textPrimary)),
-        ],
+          ],
+        ),
       ),
     );
   }
