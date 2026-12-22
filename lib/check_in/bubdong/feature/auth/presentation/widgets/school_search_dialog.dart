@@ -58,11 +58,6 @@ class _SchoolSearchDialogState extends State<SchoolSearchDialog> {
     }
   }
 
-  static const _fieldBorder = OutlineInputBorder(
-    borderRadius: BubdongRadius.r24All,
-    borderSide: BorderSide(color: BubdongColors.borderSearchField, width: 1),
-  );
-
   @override
   void dispose() {
     _queryController.dispose();
@@ -119,28 +114,36 @@ class _SchoolSearchDialogState extends State<SchoolSearchDialog> {
                 ),
                 const SizedBox(height: BubdongSpacing.s8),
                 // Figma "법동중학교"는 입력한 모습 예시라, 처음에는 비우고 안내 글자를 보여줌
-                TextField(
-                  controller: _queryController,
-                  onSubmitted: _search,
-                  textInputAction: TextInputAction.search,
-                  style: BubdongTypography.dialogInput.copyWith(
-                    color: BubdongColors.textPrimary,
+                // Figma 검색칸: 높이 66, 좌우 33, 모서리 24, 검정 테두리 1
+                // 테두리는 바깥 상자가 그림 (입력칸 테두리는 높이 66을 못 채우고 48에서 멈춤)
+                Container(
+                  height: BubdongLayout.schoolSearchFieldHeight,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BubdongRadius.r24All,
+                    border: Border.all(
+                      color: BubdongColors.borderSearchField,
+                      width: 1,
+                    ),
                   ),
-                  decoration: InputDecoration(
-                    hintText: '학교 이름을 입력해줘',
-                    hintStyle: BubdongTypography.dialogInput.copyWith(
-                      color: BubdongColors.textPlaceholder,
+                  child: TextField(
+                    controller: _queryController,
+                    onSubmitted: _search,
+                    textInputAction: TextInputAction.search,
+                    style: BubdongTypography.dialogInput.copyWith(
+                      color: BubdongColors.textPrimary,
                     ),
-                    // Figma 검색칸: 높이 66, 좌우 33, 모서리 24, 검정 테두리 1
-                    constraints: const BoxConstraints.tightFor(
-                      height: BubdongLayout.schoolSearchFieldHeight,
+                    decoration: InputDecoration(
+                      hintText: '학교 이름을 입력해줘',
+                      hintStyle: BubdongTypography.dialogInput.copyWith(
+                        color: BubdongColors.textPlaceholder,
+                      ),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: BubdongLayout.schoolSearchFieldPaddingX,
+                      ),
+                      border: InputBorder.none,
                     ),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: BubdongLayout.schoolSearchFieldPaddingX,
-                    ),
-                    border: _fieldBorder,
-                    enabledBorder: _fieldBorder,
-                    focusedBorder: _fieldBorder,
                   ),
                 ),
                 const SizedBox(height: BubdongSpacing.s24),
