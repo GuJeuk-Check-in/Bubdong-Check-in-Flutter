@@ -11,7 +11,7 @@ abstract final class BubdongLayout {
 
   // 작은 글자만 Figma보다 조금 크게 (패드에서 글자가 작다는 QA 의견)
   // 제목·카드 글자는 Figma 그대로 둬서 화면 배치는 Figma와 같게 유지
-  static const double smallTextScale = 1.1;
+  static const double smallTextScale = 1.2; // 법동 피드백으로 1.1 → 1.2
   static const double smallTextMaxSize = 24; // 이 크기 이하 글자만 키움 (본문·안내·버튼)
 
   // 이용대장 선택 화면 (Figma 사이트 흐름 10장 카드 화면)
