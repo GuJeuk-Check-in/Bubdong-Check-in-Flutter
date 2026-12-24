@@ -109,7 +109,7 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Expanded(
-                      flex: 4,
+                      flex: 2,
                       child: BubdongInput(
                         label: '학교가 뭐야?',
                         hintText: '친구의 학교를 알려줘',
@@ -126,11 +126,12 @@ class _SignupExtraSecondPageState extends State<SignupExtraSecondPage> {
                     ),
                     const SizedBox(width: BubdongLayout.signupSchoolGradeGap),
                     Expanded(
-                      flex: 1,
+                      flex: 1, // 안내 글자가 들어가게 학교 칸의 절반
                       child: BubdongInput(
                         label: '학년이 뭐야?',
-                        hintText: '3',
+                        hintText: '학년을 적어줘', // 예시 숫자는 채워진 줄 앎 (법동 피드백)
                         suffixText: '학년',
+                        centerWithSuffix: true, // '3 학년'처럼 붙여서 가운데
                         controller: _gradeController,
                         keyboardType: TextInputType.number,
                         inputFormatters: [

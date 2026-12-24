@@ -11,7 +11,7 @@ abstract final class BubdongLayout {
 
   // 작은 글자만 Figma보다 조금 크게 (패드에서 글자가 작다는 QA 의견)
   // 제목·카드 글자는 Figma 그대로 둬서 화면 배치는 Figma와 같게 유지
-  static const double smallTextScale = 1.1;
+  static const double smallTextScale = 1.2; // 법동 피드백으로 1.1 → 1.2
   static const double smallTextMaxSize = 24; // 이 크기 이하 글자만 키움 (본문·안내·버튼)
 
   // 이용대장 선택 화면 (Figma 사이트 흐름 10장 카드 화면)
@@ -106,6 +106,11 @@ abstract final class BubdongLayout {
 
   // 동의 화면 (Figma 프레임 9)
   static const double consentContentHeight = 296; // 펼친 조항 내용 영역 높이
+  // 동의서 글자·버튼 (패드에서 작다는 법동 피드백으로 Figma보다 키움)
+  static const double consentTitleSize = 26; // 조항 제목, 동의함/동의안함, 모두 동의합니다
+  static const double consentBodySize = 22; // 조항 내용, 전체 동의 설명
+  static const double consentRadioSize = 32; // 동의함/동의안함 동그라미
+  static const double consentCheckSize = 32; // 모두 동의 체크 상자
 
   // 회원가입 1단계 (기본 정보)
   static const double signupBasicHeaderGap = 37; // 헤더와 카드 사이
